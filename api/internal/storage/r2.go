@@ -42,6 +42,16 @@ func New(cfg Config) *Client {
 	}
 }
 
+// UploadOrigin is the origin a browser PUTs to, for the panel's content
+// policy to name. Empty when storage is not configured, so a deployment
+// without R2 widens nothing.
+func (c *Client) UploadOrigin() string {
+	if !c.Configured() {
+		return ""
+	}
+	return "https://" + c.endpoint
+}
+
 func (c *Client) Configured() bool {
 	return c.cfg.AccountID != "" && c.cfg.AccessKeyID != "" &&
 		c.cfg.SecretKey != "" && c.cfg.Bucket != ""

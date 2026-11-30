@@ -17,7 +17,7 @@ import (
 //
 // What both get: no MIME sniffing, no referrer beyond the origin, and no
 // framing by another site.
-func SecureHeaders(secure bool) func(http.Handler) http.Handler {
+func SecureHeaders(secure bool, connect ...string) func(http.Handler) http.Handler {
 	const commonFrame = "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
 	// The public notice embeds a walkthrough and a map, which are the only
@@ -41,15 +41,24 @@ func SecureHeaders(secure bool) func(http.Handler) http.Handler {
 	}, "; ")
 
 	// The panel loads its own bundle and stylesheet, talks to this same
-	// origin, and draws map tiles. Leaflet builds markers from markup with
-	// style attributes on it, which is why inline style is allowed here and
-	// nowhere else.
+	// origin and to object storage, and draws map tiles. Leaflet builds
+	// markers from markup with style attributes on it, which is why inline
+	// style is allowed here and nowhere else.
 	panel := strings.Join([]string{
 		"default-src 'self'",
 		"img-src 'self' https: data: blob:",
 		"style-src 'self' 'unsafe-inline'",
 		"font-src 'self' data:",
-		"connect-src 'self'",
+		// 'self' plus wherever photographs are PUT.
+		//
+		// The browser uploads straight to object storage, so the one request
+		// that does not go to this origin is the one that matters most. With
+		// connect-src 'self' the page could ask the API to sign an upload and
+		// was then forbidden to make it — a 200 from here followed by a bare
+		// "Failed to fetch", which reads like a broken bucket and is not one.
+		// The origin is passed in rather than written here because it carries
+		// the account, and a deployment without storage passes nothing.
+		strings.TrimSpace("connect-src 'self' " + strings.Join(connect, " ")),
 		"frame-src 'none'",
 		commonFrame,
 	}, "; ")

@@ -133,13 +133,16 @@ func run() error {
 	// being shared and start being published.
 	admin := http.NewServeMux()
 	handlers.Admin{DB: store}.Routes(admin)
-	handlers.Uploads{Store: storage.New(storage.Config{
+	// Held in a variable because the panel's content policy has to name the
+	// origin this uploads to, further down.
+	media := storage.New(storage.Config{
 		AccountID:     cfg.R2AccountID,
 		AccessKeyID:   cfg.R2AccessKeyID,
 		SecretKey:     cfg.R2AccessKeySecret,
 		Bucket:        cfg.R2Bucket,
 		PublicBaseURL: cfg.R2PublicBaseURL,
-	})}.Routes(admin)
+	})
+	handlers.Uploads{Store: media}.Routes(admin)
 	mux.Handle("/v1/admin/", httpx.Chain(admin,
 		cors.Apply,
 		limiter.Limit,
@@ -176,7 +179,7 @@ func run() error {
 			// that decides whether a cookie is Secure decides whether this
 			// claims HTTPS, so a local server never pins a developer's
 			// browser to a scheme it is not serving.
-			httpx.SecureHeaders(!cfg.CookieInsecure),
+			httpx.SecureHeaders(!cfg.CookieInsecure, media.UploadOrigin()),
 			httpx.Timeout(cfg.RequestTimeout),
 			// Now that a cookie can authenticate a request, a page on another
 			// site could make a browser send it. This refuses unsafe
