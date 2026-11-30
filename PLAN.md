@@ -1,6 +1,6 @@
-# Nilami — Bank Asset Auction Portal
+# Lilami — Bank Asset Auction Portal
 
-*Nilami (निलामी) is the Nepali word for "auction." The name is short, memorable, and instantly communicates the product's purpose to its audience.*
+*Lilami (लिलामी) is the Nepali word for "auction." The name is short, memorable, and instantly communicates the product's purpose to its audience.*
 
 ## 1. What we're building
 

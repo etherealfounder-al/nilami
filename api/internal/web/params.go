@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/UjjwolKayastha/nilami/api/internal/db"
+	"github.com/UjjwolKayastha/lilami/api/internal/db"
 )
 
 // PageSizes are the rows-per-page choices offered. Multiples of 2 and 3, so

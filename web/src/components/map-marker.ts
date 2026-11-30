@@ -1,5 +1,5 @@
 /**
- * The Nilami mark as a map pin, so a marker reads as our logo and not as a
+ * The Lilami mark as a map pin, so a marker reads as our logo and not as a
  * generic dot.
  *
  * The geometry is the one the old app used — a teardrop with the gavel-strike

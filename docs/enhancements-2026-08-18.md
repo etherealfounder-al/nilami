@@ -283,7 +283,7 @@ There is still no admin screen for editing an institution, so `logo_url` and
 - The show/hide password toggle was driven in a real browser on both forms: the
   field flips to plain text, the typed value survives, the label swaps, and the
   form does not submit.
-- Proxy login, negative path: with a forged `nilami_view_as` cookie and no
+- Proxy login, negative path: with a forged `lilami_view_as` cookie and no
   session, every admin route still redirects to login, the public site is
   unaffected, and no server errors are logged.
 - **Not yet verified in a browser:** the "Dashboard" header label, the button
@@ -325,7 +325,7 @@ tree, verified together before release:
 - Per-listing view counters, in their own `property_view_stats` table so that
   counting a view never stamps `updated_at` on the listing, with a read policy
   that mirrors the listing's own visibility.
-- Nilami logo map pins replacing the plain markers, shared across the landing,
+- Lilami logo map pins replacing the plain markers, shared across the landing,
   listing and picker maps, plus a backfill of map pins for the seeded listings.
 - Auction card fixes: location under the title, institution highlighted, and a
   shared status helper so a notice can no longer read "Open for bids" and

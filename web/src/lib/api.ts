@@ -7,7 +7,7 @@
  * back as themselves. Every read is guarded, because storage throws in a
  * private window rather than returning nothing.
  */
-const VIEW_AS_KEY = "nilami.viewAs";
+const VIEW_AS_KEY = "lilami.viewAs";
 
 export function viewAsTarget(): string | null {
   try {
@@ -27,7 +27,7 @@ export function setViewAsTarget(id: string | null) {
 }
 
 /**
- * The browser's client for the Nilami API.
+ * The browser's client for the Lilami API.
  *
  * Same origin, so there is no base URL, no CORS and no token to carry: the
  * session cookie is httpOnly and the browser attaches it. Nothing in this file

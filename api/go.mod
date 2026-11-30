@@ -1,4 +1,4 @@
-module github.com/UjjwolKayastha/nilami/api
+module github.com/UjjwolKayastha/lilami/api
 
 go 1.26.0
 

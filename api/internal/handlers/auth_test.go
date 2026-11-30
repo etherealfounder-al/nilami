@@ -3,7 +3,7 @@ package handlers
 import (
 	"testing"
 
-	"github.com/UjjwolKayastha/nilami/api/internal/auth"
+	"github.com/UjjwolKayastha/lilami/api/internal/auth"
 )
 
 // The constant exists to make a missing account cost the same time as a wrong

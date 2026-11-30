@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/UjjwolKayastha/nilami/api/internal/auth"
-	"github.com/UjjwolKayastha/nilami/api/internal/db"
+	"github.com/UjjwolKayastha/lilami/api/internal/auth"
+	"github.com/UjjwolKayastha/lilami/api/internal/db"
 	"github.com/jackc/pgx/v5"
 )
 

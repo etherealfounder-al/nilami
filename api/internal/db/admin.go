@@ -3,7 +3,7 @@ package db
 import (
 	"context"
 
-	"github.com/UjjwolKayastha/nilami/api/internal/auth"
+	"github.com/UjjwolKayastha/lilami/api/internal/auth"
 	"github.com/google/uuid"
 )
 

@@ -44,7 +44,7 @@ func TestFormattingMatchesTheTypeScriptImplementation(t *testing.T) {
 		{"ne", "detail.views", []any{"n", 1234567}, "12,34,567 पटक हेरिएको"},
 		{"ne", "detail.security", []any{"pct", "10"}, "बोल धरौटी (10%)"},
 		{"ne", "detail.roundN", []any{"n", 2}, "चरण 2"},
-		{"ne", "detail.share.message", []any{"title", "Land at Thapathali"}, "निलामी सूचना — Land at Thapathali"},
+		{"ne", "detail.share.message", []any{"title", "Land at Thapathali"}, "लिलामी सूचना — Land at Thapathali"},
 	}
 	for _, c := range cases {
 		got := For(c.lang).T(c.path, c.args...)

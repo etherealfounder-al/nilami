@@ -1,4 +1,4 @@
-// Command server is the Nilami API: one process, one database, no framework.
+// Command server is the Lilami API: one process, one database, no framework.
 package main
 
 import (
@@ -13,12 +13,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/UjjwolKayastha/nilami/api/internal/config"
-	"github.com/UjjwolKayastha/nilami/api/internal/db"
-	"github.com/UjjwolKayastha/nilami/api/internal/handlers"
-	"github.com/UjjwolKayastha/nilami/api/internal/httpx"
-	"github.com/UjjwolKayastha/nilami/api/internal/storage"
-	"github.com/UjjwolKayastha/nilami/api/internal/web"
+	"github.com/UjjwolKayastha/lilami/api/internal/config"
+	"github.com/UjjwolKayastha/lilami/api/internal/db"
+	"github.com/UjjwolKayastha/lilami/api/internal/handlers"
+	"github.com/UjjwolKayastha/lilami/api/internal/httpx"
+	"github.com/UjjwolKayastha/lilami/api/internal/storage"
+	"github.com/UjjwolKayastha/lilami/api/internal/web"
 )
 
 func main() {

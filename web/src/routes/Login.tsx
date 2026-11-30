@@ -55,10 +55,10 @@ export function LoginPage() {
           </span>
           <span>
             <span aria-hidden="true" class="display block text-[2.5rem] leading-none text-on-deep lg:text-5xl">
-              निलामी
+              लिलामी
             </span>
             <span class="mt-1 block text-[0.6875rem] font-semibold tracking-[0.42em] text-accent uppercase">
-              Nilami
+              Lilami
             </span>
           </span>
         </a>

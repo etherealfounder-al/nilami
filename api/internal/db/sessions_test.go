@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/UjjwolKayastha/nilami/api/internal/auth"
+	"github.com/UjjwolKayastha/lilami/api/internal/auth"
 )
 
 // Sessions replaced a signed token that this service could only ever verify.

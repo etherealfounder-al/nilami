@@ -57,7 +57,7 @@ if (!cookieValue || cookieValue === "-") {
 if (cookieValue && cookieValue !== "-") {
   const { origin } = new URL(url);
   await send("Network.setCookie", {
-    name: "nilami_session",
+    name: "lilami_session",
     value: cookieValue,
     url: origin,
     path: "/",

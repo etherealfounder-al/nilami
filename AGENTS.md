@@ -28,8 +28,10 @@ working tree holds state a clean checkout does not.
 - **Do not rename the compose service.** Coolify binds the domain to the
   service name and `SERVICE_FQDN_API_8080` carries it. It is still called `api`
   although it now serves everything.
-- **Do not rename the Postgres volume.** `nilami-pgdata` is half of
-  `wsnpyyxf9dbsloac0g5opp8d_nilami-pgdata`; a new name is a new, empty database.
+- **Do not rename the Postgres volume.** It is still `nilami-pgdata`, half of
+  `wsnpyyxf9dbsloac0g5opp8d_nilami-pgdata`; a new name is a new, empty
+  database. The application was renamed to Lilami and this was not, because
+  the name of a volume is not a word, it is an address.
 - **Do not change Coolify's base directory.** It stays `api/`; the compose file
   points at `deploy/Dockerfile.image` instead.
 - **The server does not compile.** It has two cores and also runs Coolify,
@@ -41,6 +43,17 @@ working tree holds state a clean checkout does not.
 - **Add a domain in Coolify only after DNS points at the VPS.** Traefik asks
   Let's Encrypt the moment the router appears, a challenge answered by the old
   host fails, and it is not retried on its own — a redeploy forces it.
+- **Four names did not change with the rename, on purpose.** The application
+  is Lilami; the Postgres database, role and volume are still `nilami`, the
+  R2 bucket is still `nilami-media`, the published image is still
+  `ghcr.io/etherealfounder-al/nilami`, and the domain is still
+  nilami.sahayatri.app. None of them is a word anyone reads. Renaming the
+  database or the volume empties it, renaming the bucket orphans every
+  photograph already uploaded, the image name is `$GITHUB_REPOSITORY` and so
+  follows the repository rather than the product, and the domain moves only
+  when DNS does. A find-and-replace across this repository will offer to
+  "finish" all four. It is finished.
+
 - **There is one environment.** This database is the only copy of the data.
   Wrap exploratory writes in `begin; … rollback;`, and read `\d <table>` rather
   than guessing a column name.

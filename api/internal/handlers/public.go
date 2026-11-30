@@ -12,8 +12,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/UjjwolKayastha/nilami/api/internal/db"
-	"github.com/UjjwolKayastha/nilami/api/internal/httpx"
+	"github.com/UjjwolKayastha/lilami/api/internal/db"
+	"github.com/UjjwolKayastha/lilami/api/internal/httpx"
 	"github.com/jackc/pgx/v5"
 )
 

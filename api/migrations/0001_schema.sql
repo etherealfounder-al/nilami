@@ -1,4 +1,4 @@
--- The Nilami schema, ported off Supabase.
+-- The Lilami schema, ported off Supabase.
 --
 -- Three things changed in the move, each deliberate:
 --

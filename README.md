@@ -1,6 +1,6 @@
-# Nilami — Bank Asset Auction Portal
+# Lilami — Bank Asset Auction Portal
 
-*Nilami (निलामी) — Nepali for "auction".*
+*Lilami (लिलामी) — Nepali for "auction".*
 
 An elegant public portal where a financial institution lists collateral properties being sold to recover loans, plus a secure admin dashboard for the bank's Recovery Department.
 
@@ -59,7 +59,7 @@ The server, which needs only a database and a token:
 
 ```bash
 cd api
-docker run -d --name nilami-pg -e POSTGRES_PASSWORD=test -e POSTGRES_DB=nilami \
+docker run -d --name lilami-pg -e POSTGRES_PASSWORD=test -e POSTGRES_DB=lilami \
   -p 55433:5432 postgres:17-alpine
 
 export DATABASE_URL="postgres://postgres:test@localhost:55433/nilami?sslmode=disable" \
@@ -99,35 +99,35 @@ Postgres publishes no port. It is reachable only by the API over Docker's privat
 
 ```bash
 ssh oci-coolify "sudo docker exec -i \$(sudo docker ps --format '{{.Names}}' | grep '^postgres-') \
-  psql -U nilami -d nilami -c 'select count(*) from properties'"
+  psql -U lilami -d lilami -c 'select count(*) from properties'"
 ```
 
 **A GUI client** — open the tunnel, leave it running:
 
 ```bash
-ssh -N nilami-db     # forwards localhost:55432
+ssh -N lilami-db     # forwards localhost:55432
 psql "postgres://nilami@localhost:55432/nilami"
 ```
 
 **Adminer in the browser:**
 
 ```bash
-ssh -f -N nilami-db
-docker run -d --name nilami-adminer -p 8081:8080 \
+ssh -f -N lilami-db
+docker run -d --name lilami-adminer -p 8081:8080 \
   -e ADMINER_DEFAULT_DRIVER=pgsql \
   -e ADMINER_DEFAULT_SERVER='host.docker.internal:55432' \
-  -e ADMINER_DEFAULT_DB=nilami \
+  -e ADMINER_DEFAULT_DB=lilami \
   --add-host=host.docker.internal:host-gateway \
   adminer:latest
 ```
 
-Then <http://localhost:8081>, username and database `nilami`.
+Then <http://localhost:8081>, username and database `lilami`.
 
 `ADMINER_DEFAULT_DRIVER=pgsql` is not optional. Without it Adminer defaults to MySQL, hides the System dropdown when a default server is set, and fails with an error that says nothing about the driver.
 
 The container reaches your machine through `host.docker.internal`, not `localhost` — inside a container, `localhost` is the container.
 
-Afterwards: `docker start nilami-adminer` is enough; the container persists.
+Afterwards: `docker start lilami-adminer` is enough; the container persists.
 
 The password is `SERVICE_PASSWORD_POSTGRES`, held by Coolify (your app → Environment Variables) and deliberately not in this repository. To put it on the clipboard without displaying it:
 

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/UjjwolKayastha/nilami/api/locales"
+	"github.com/UjjwolKayastha/lilami/api/locales"
 )
 
 // A key nobody translated renders as its own path — visible, but visible to

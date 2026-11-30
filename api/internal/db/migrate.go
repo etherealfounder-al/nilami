@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"sort"
 
-	"github.com/UjjwolKayastha/nilami/api/migrations"
+	"github.com/UjjwolKayastha/lilami/api/migrations"
 )
 
 // Migrate applies any migration the database has not seen yet.

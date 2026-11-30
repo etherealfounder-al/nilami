@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/UjjwolKayastha/nilami/api/locales"
+	"github.com/UjjwolKayastha/lilami/api/locales"
 )
 
 // Kathmandu is the only timezone these dates mean anything in: a deadline is

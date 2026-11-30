@@ -1,11 +1,11 @@
-# Nilami — Claude Desktop (Cowork) session notes
+# Lilami — Claude Desktop (Cowork) session notes
 
 Copied 2026-08-18 from the claude.ai Cowork session "Bank auction application plan"
 (https://claude.ai/cowork/cse_01SHpwJdHek5F6Hg1Fr2muiu). Local continuation lives in this repo.
 
 ## Stack / infrastructure
-- Repo: github.com/UjjwolKayastha/nilami (public; local clone ~/Ujjwol/nilami)
-- Live: https://nilami-mauve.vercel.app (Vercel, auto-deploys from the repo)
+- Repo: github.com/UjjwolKayastha/lilami (public; local clone ~/Ujjwol/lilami)
+- Live: https://lilami-mauve.vercel.app (Vercel, auto-deploys from the repo)
 - DB: Supabase project `ocpufyaehwungqqllrqx` — **free tier, auto-pauses after ~1 week idle**;
   when the whole site errors with `ENOTFOUND ...supabase.co`, restore the project (happened 2026-08-05).
   Open offer from the cloud session: a keep-alive scheduled ping (never set up).

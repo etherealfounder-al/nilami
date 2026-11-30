@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/UjjwolKayastha/nilami/api/internal/db"
+	"github.com/UjjwolKayastha/lilami/api/internal/db"
 )
 
 // dist is filled by copying web/dist here before `go build`. The committed
@@ -232,8 +232,8 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /auctions/{slug}", s.handleListing)
 
 	mux.HandleFunc("GET /how-it-works", func(w http.ResponseWriter, r *http.Request) {
-		page := s.newPage(r, "How it works · Nilami",
-			"How a bank asset auction works on Nilami: finding a notice, the bid security deposit, submitting a sealed bid, and what happens on opening day.")
+		page := s.newPage(r, "How it works · Lilami",
+			"How a bank asset auction works on Lilami: finding a notice, the bid security deposit, submitting a sealed bid, and what happens on opening day.")
 		s.render(w, r, "how", page)
 	})
 }
@@ -308,7 +308,7 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	page := s.newPage(r, "Nilami — Asset Auctions",
+	page := s.newPage(r, "Lilami — Asset Auctions",
 		"Collateral properties offered for sale by participating banks and financial institutions in Nepal. Browse current auction notices, minimum bids and submission deadlines.")
 	page.Data = data
 	s.render(w, r, "home", page)
@@ -322,7 +322,7 @@ func (s *Server) handleAuctions(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	page := s.newPage(r, "All properties · Nilami",
+	page := s.newPage(r, "All properties · Lilami",
 		"Every collateral property currently offered for sale by participating institutions. Filter by type, district, institution or auction status.")
 	page.Data = indexView{IndexData: data, Params: params}
 	s.render(w, r, "auctions", page)
@@ -348,7 +348,7 @@ func (s *Server) handleListing(w http.ResponseWriter, r *http.Request) {
 		description = listing.Property.Title + " — " + listing.Property.Where() +
 			". Auction notice " + listing.NoticeNumber + "."
 	}
-	page := s.newPage(r, listing.Property.Title+" · Nilami", truncate(description, 300))
+	page := s.newPage(r, listing.Property.Title+" · Lilami", truncate(description, 300))
 	page.Canonical = s.canonical(r)
 	page.Data = listing
 	s.render(w, r, "listing", page)

@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/UjjwolKayastha/nilami/api/internal/auth"
+	"github.com/UjjwolKayastha/lilami/api/internal/auth"
 	"github.com/google/uuid"
 )
 

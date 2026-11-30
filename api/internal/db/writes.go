@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/UjjwolKayastha/nilami/api/internal/auth"
+	"github.com/UjjwolKayastha/lilami/api/internal/auth"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"

@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/UjjwolKayastha/nilami/api/locales"
+	"github.com/UjjwolKayastha/lilami/api/locales"
 )
 
 // LangCookie is where the reader's choice of language is kept. The same name
@@ -127,7 +127,7 @@ func (s *Server) newPage(r *http.Request, title, description string) Page {
 // label in the header. Its value is never trusted here: the panel asks the API
 // who they are, and this process asserts nothing.
 func sessionCookie(r *http.Request) (string, bool) {
-	c, err := r.Cookie("nilami_session")
+	c, err := r.Cookie("lilami_session")
 	if err != nil || c.Value == "" {
 		return "", false
 	}

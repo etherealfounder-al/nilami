@@ -62,7 +62,7 @@ export function Panel({ viewer }: { viewer: Viewer }) {
             </span>
             <span class="min-w-0">
               <span aria-hidden="true" class="display block text-2xl leading-none text-on-deep">
-                निलामी
+                लिलामी
               </span>
               <span class="mt-1 block truncate text-[0.625rem] font-semibold tracking-[0.24em] text-accent uppercase">
                 {orgLabel}
