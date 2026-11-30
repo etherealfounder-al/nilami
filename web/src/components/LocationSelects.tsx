@@ -117,7 +117,7 @@ export function LocationSelects({
           name="ward"
           min={1}
           max={wards ?? 35}
-          value={ward ?? ""}
+          defaultValue={ward ?? ""}
           class="field mt-1.5"
         />
       </Field>

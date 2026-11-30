@@ -150,6 +150,7 @@ type Listing struct {
 	OpeningDatetime    time.Time `json:"opening_datetime"`
 	MinimumBid         float64   `json:"minimum_bid"`
 	BidSecurityAmount  float64   `json:"bid_security_amount"`
+	BidSecurityPct     *float64  `json:"bid_security_pct"`
 	AppraisedValue     *float64  `json:"appraised_value"`
 	WinningAmount      *float64  `json:"winning_amount"`
 	OpeningVenue       string    `json:"opening_venue"`
@@ -165,14 +166,24 @@ func (l Listing) Open() bool {
 	return l.Status == "open" && time.Now().Before(l.SubmissionDeadline)
 }
 
-// SecurityPercent is the bid security as a share of the minimum bid, which is
-// how the notice states it.
+// SecurityPercent is the bid security as a share of the notice's value, which
+// is how the notice states it.
+//
+// The stored percentage wins when the notice carries one, because that is the
+// figure an officer typed off the notice itself. Deriving it from the two
+// amounts instead would print a different number as soon as the security was
+// rated against the appraised value rather than the minimum bid — ten per cent
+// of a valuation is not ten per cent of an opening bid above it. Notices
+// entered before the percentage was captured have no such figure, so they keep
+// the derivation that has always produced their published number.
 func (l Listing) SecurityPercent() string {
+	if l.BidSecurityPct != nil {
+		return trimZero(*l.BidSecurityPct)
+	}
 	if l.MinimumBid == 0 {
 		return "0"
 	}
-	pct := l.BidSecurityAmount / l.MinimumBid * 100
-	return trimZero(pct)
+	return trimZero(l.BidSecurityAmount / l.MinimumBid * 100)
 }
 
 func trimZero(f float64) string {

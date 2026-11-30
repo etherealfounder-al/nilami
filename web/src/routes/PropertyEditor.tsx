@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router";
 import { api, ApiError } from "../lib/api";
 import { Actions, Field, FormCard, Section, inputCls, labelCls, readForm } from "../components/form";
 import { ImageUploader } from "../components/ImageUploader";
-import { LandAreaField } from "../components/LandAreaField";
+import { LandAreaFields } from "../components/LandAreaFields";
 import { Select } from "../components/Select";
 import { parseLandArea } from "../lib/nepal/land-area";
 import { LocationSelects } from "../components/LocationSelects";
@@ -151,10 +151,10 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
         <Section title="Identity">
           <div class="grid gap-4 sm:grid-cols-2">
             <Field label="Title" className="sm:col-span-2">
-              <input name="title" required value={p?.title} class={inputCls} />
+              <input name="title" required defaultValue={p?.title} class={inputCls} />
             </Field>
             <Field label="Slug" hint="Leave blank to build one from the title.">
-              <input name="slug" value={p?.slug} class={inputCls} />
+              <input name="slug" defaultValue={p?.slug} class={inputCls} />
             </Field>
             <Field label="Type">
               <Select
@@ -176,7 +176,7 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
                 />
             </Field>
             <label class="flex items-center gap-3 self-end pb-2 sm:col-span-2">
-              <input type="checkbox" name="is_published" checked={p?.is_published ?? false}
+              <input type="checkbox" name="is_published" defaultChecked={p?.is_published ?? false}
                      class="size-4 accent-gilt-deep" />
               <span class="text-sm font-medium text-content">Published on the public site</span>
             </label>
@@ -192,7 +192,7 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
               ward={p?.ward}
             />
             <Field label="Address / tole" className="sm:col-span-2">
-              <input name="address" value={p?.address} class={inputCls} />
+              <input name="address" defaultValue={p?.address} class={inputCls} />
             </Field>
             <MapPicker latitude={p?.latitude} longitude={p?.longitude} />
           </div>
@@ -200,12 +200,11 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
 
         <Section title="Specifications">
           <div class="grid gap-4 sm:grid-cols-4">
-            <LandAreaField value={p?.land_area_aana} />
-            <Field label="Land area (m²)"><input name="land_area_sqm" type="number" step="0.01" value={p?.land_area_sqm ?? ""} class={inputCls} /></Field>
-            <Field label="Floors"><input name="building_floors" type="number" value={p?.building_floors ?? ""} class={inputCls} /></Field>
-            <Field label="Built year"><input name="built_year" type="number" value={p?.built_year ?? ""} class={inputCls} /></Field>
-            <Field label="Bedrooms"><input name="bedrooms" type="number" value={p?.bedrooms ?? ""} class={inputCls} /></Field>
-            <Field label="Bathrooms"><input name="bathrooms" type="number" value={p?.bathrooms ?? ""} class={inputCls} /></Field>
+            <LandAreaFields aana={p?.land_area_aana} sqm={p?.land_area_sqm} />
+            <Field label="Floors"><input name="building_floors" type="number" defaultValue={p?.building_floors ?? ""} class={inputCls} /></Field>
+            <Field label="Built year"><input name="built_year" type="number" defaultValue={p?.built_year ?? ""} class={inputCls} /></Field>
+            <Field label="Bedrooms"><input name="bedrooms" type="number" defaultValue={p?.bedrooms ?? ""} class={inputCls} /></Field>
+            <Field label="Bathrooms"><input name="bathrooms" type="number" defaultValue={p?.bathrooms ?? ""} class={inputCls} /></Field>
             <RoadAccessFields value={p?.road_access} />
             <Field label="Facing">
               <Select
@@ -222,11 +221,11 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
 
         <Section title="Narrative and media">
           <Field label="Description">
-            <textarea name="description" rows={5} value={p?.description}
+            <textarea name="description" rows={5} defaultValue={p?.description}
                       class="w-full border border-line bg-surface p-3.5 text-sm text-content outline-none transition-colors focus:border-accent" />
           </Field>
           <Field label="Video (YouTube, Vimeo or a direct .mp4 link)">
-            <input name="video_url" type="url" value={p?.video_url ?? ""} placeholder="https://" class={inputCls} />
+            <input name="video_url" type="url" defaultValue={p?.video_url ?? ""} placeholder="https://" class={inputCls} />
           </Field>
           <div class="space-y-1.5">
             <span class={labelCls}>Photographs</span>

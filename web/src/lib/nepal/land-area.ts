@@ -12,6 +12,28 @@ export const PAISA_PER_AANA = 4;
 export const DAAM_PER_PAISA = 4;
 
 /**
+ * One aana in square metres.
+ *
+ * A ropani is 5,476 square feet and holds 16 aana, so an aana is 342.25 square
+ * feet — 31.7961 m² at 0.09290304 m² to the square foot. It is written out
+ * rather than derived from those steps so the constant in the code is the
+ * figure that appears on the paperwork, and so a reader can check it against a
+ * notice without running anything.
+ */
+export const SQM_PER_AANA = 31.7961;
+
+/**
+ * Converts aana to square metres, to two decimal places.
+ *
+ * Rounded because the result is offered as a starting value in a form a person
+ * may overwrite: 127.1844 reads as a measurement nobody took, where 127.18
+ * reads as the conversion it is.
+ */
+export function aanaToSqm(aana: number): number {
+  return Math.round(aana * SQM_PER_AANA * 100) / 100;
+}
+
+/**
  * Accepts either a plain number of aana ("8.5") or ropani-aana-paisa-daam
  * ("1-0-0-0", "1-4-2", "2 - 8 - 0 - 0"). Returns aana, or null if unparseable.
  */

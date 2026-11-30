@@ -222,6 +222,12 @@ func (d *DB) SaveAuction(ctx context.Context, s auth.Scope, id *uuid.UUID, in Au
 	if in.SubmissionDeadline.IsZero() || in.OpeningDatetime.IsZero() || in.PropertyID == uuid.Nil {
 		return uuid.Nil, ErrValidation
 	}
+	// A notice may not open below what the property was judged to be worth.
+	// The panel says so beside the field as it is typed; this is the rule
+	// itself, where a second client or a replayed request also meets it.
+	if in.AppraisedValue != nil && *in.AppraisedValue > 0 && in.MinimumBid < *in.AppraisedValue {
+		return uuid.Nil, ErrValidation
+	}
 	var published *string
 	if in.PublishedDate != nil && strings.TrimSpace(*in.PublishedDate) != "" {
 		published = in.PublishedDate
