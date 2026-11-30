@@ -4,6 +4,7 @@ import { api, ApiError } from "../lib/api";
 import { ErrorNote, Loading, PageHeader } from "../components/ui";
 import { LogoUploader } from "../components/LogoUploader";
 import { Select } from "../components/Select";
+import { PhoneFields } from "../components/PhoneFields";
 
 type Organization = {
   id: string;
@@ -187,10 +188,11 @@ export function Institution() {
               class={field}
             />
           </label>
-          <label class="block space-y-1.5">
-            <span class={label}>Contact phone</span>
-            <input name="contact_phone" defaultValue={data.contact_phone} class={field} />
-          </label>
+          <PhoneFields
+            value={data.contact_phone}
+            inputClass={field}
+            labelClass={label}
+          />
           <label class="block space-y-1.5 sm:col-span-2">
             <span class={label}>Website</span>
             <input

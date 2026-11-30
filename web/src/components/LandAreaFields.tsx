@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { aanaToSqm, formatRopaniAana, parseLandArea } from "../lib/nepal/land-area";
+import { aanaToSqm, formatRopaniAana, parseLandArea, sqmToAana } from "../lib/nepal/land-area";
 import { Field } from "./form";
 
 /**
@@ -12,10 +12,16 @@ import { Field } from "./form";
  * the entry is echoed back in both as it is typed — which is also how a typo
  * gets caught before it is saved.
  *
- * The two boxes live in one component because the second follows the first.
- * They were separate, and the square-metre box was simply left empty: nobody
- * filling in a lalpurja knows 4 aana as 127.18 m², and asking them to work it
- * out by hand is asking for the arithmetic to be wrong on the public page.
+ * The two boxes fill each other in, whichever one is typed into. They were
+ * separate and both were left empty: nobody transcribing a lalpurja knows 4
+ * aana as 127.18 m², and nobody reading a surveyor's metric figure knows it as
+ * 4 aana. Asking for the arithmetic by hand, once per notice, is asking for it
+ * to be wrong on the public page.
+ *
+ * Neither box is recomputed on load. A record whose two figures disagree was
+ * saved that way — a surveyed area beside a transcribed one — and opening it
+ * should show what it holds. Typing into either box is what makes them agree,
+ * because at that point someone is stating which figure is the real one.
  */
 export function LandAreaFields({
   aana: loadedAana,
@@ -27,28 +33,30 @@ export function LandAreaFields({
   const [text, setText] = useState(loadedAana == null ? "" : String(loadedAana));
   const [sqm, setSqm] = useState(loadedSqm == null ? "" : String(loadedSqm));
 
-  /*
-   * Whether the square-metre box has been taken off the conversion.
-   *
-   * A stored area that does not match what the aana would give was measured
-   * rather than converted — a surveyed figure off a lalpurja — and recomputing
-   * it the moment someone corrects a typo in the aana box would quietly throw
-   * away the better number. A record that matches, or a blank new form, keeps
-   * following along.
-   */
-  const [detached, setDetached] = useState(
-    loadedSqm != null &&
-      (loadedAana == null || Math.abs(aanaToSqm(loadedAana) - loadedSqm) > 0.01)
-  );
-
   const aana = parseLandArea(text);
   const invalid = text.trim() !== "" && aana === null;
 
+  // Typing aana sets the metric figure.
   function onAana(next: string) {
     setText(next);
-    if (detached) return;
     const parsed = parseLandArea(next);
     setSqm(parsed === null ? "" : String(aanaToSqm(parsed)));
+  }
+
+  /*
+   * Typing metres sets the aana, but does not then re-derive the metres from
+   * it. The aana shown is rounded to the nearest daam, so feeding it back
+   * would quietly rewrite a surveyor's 100 m² as 99.36 — the rounding belongs
+   * to the display of the traditional figure, not to the measurement.
+   */
+  function onSqm(next: string) {
+    setSqm(next);
+    const n = Number(next.trim());
+    if (next.trim() === "" || !Number.isFinite(n) || n < 0) {
+      setText("");
+      return;
+    }
+    setText(String(sqmToAana(n)));
   }
 
   return (
@@ -59,7 +67,7 @@ export function LandAreaFields({
           invalid
             ? "Enter aana (8.5) or ropani-aana-paisa-daam (1-0-0-0)."
             : aana === null
-              ? "Aana, or ropani-aana-paisa-daam."
+              ? "Aana, or ropani-aana-paisa-daam. Fills in the metres."
               : `${aana} aana · ${formatRopaniAana(aana)} ropani-aana-paisa-daam`
         }
       >
@@ -76,9 +84,9 @@ export function LandAreaFields({
       <Field
         label="Land area (m²)"
         hint={
-          detached
-            ? "Entered by hand; it no longer follows the aana."
-            : "Filled in from the aana. Type to override."
+          aana === null
+            ? "Square metres. Fills in the aana."
+            : `${formatRopaniAana(aana)} ropani-aana-paisa-daam.`
         }
       >
         <input
@@ -87,10 +95,8 @@ export function LandAreaFields({
           step="0.01"
           min={0}
           value={sqm}
-          onInput={(e) => {
-            setDetached(true);
-            setSqm((e.target as HTMLInputElement).value);
-          }}
+          onInput={(e) => onSqm((e.target as HTMLInputElement).value)}
+          placeholder="127.18"
           class="field mt-1.5"
         />
       </Field>

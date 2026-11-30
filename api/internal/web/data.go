@@ -28,6 +28,25 @@ type Org struct {
 	Address      string  `json:"address"`
 }
 
+// Phones is the contact numbers, split out of the single column that holds
+// them.
+//
+// A recovery department publishes more than one, and they are stored comma
+// separated in the column that has always held the one. Splitting here rather
+// than in the template means a page that renders a tel: link gets a number it
+// can actually dial, instead of the whole string.
+func (o Org) Phones() []string {
+	out := make([]string, 0, 2)
+	for _, p := range strings.FieldsFunc(o.ContactPhone, func(r rune) bool {
+		return r == ',' || r == ';' || r == '\n'
+	}) {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 // Display picks the institution's name in the reader's language, falling back
 // to the one it always has.
 func (o Org) Display(lang string) string {

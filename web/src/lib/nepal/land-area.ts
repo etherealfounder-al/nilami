@@ -34,6 +34,20 @@ export function aanaToSqm(aana: number): number {
 }
 
 /**
+ * Converts square metres back to aana, rounded to the nearest daam.
+ *
+ * A daam is a sixty-fourth of an aana and the smallest unit this measure has,
+ * so rounding to it is rounding to a figure the system can actually express.
+ * It also tidies the arithmetic: 127.18 m² is 3.99986 aana, which is 4 aana
+ * written by someone who typed a rounded metric figure, and showing them
+ * 3.99986 would invite them to "correct" an exact answer.
+ */
+export function sqmToAana(sqm: number): number {
+  const perAana = PAISA_PER_AANA * DAAM_PER_PAISA;
+  return Math.round((sqm / SQM_PER_AANA) * perAana) / perAana;
+}
+
+/**
  * Accepts either a plain number of aana ("8.5") or ropani-aana-paisa-daam
  * ("1-0-0-0", "1-4-2", "2 - 8 - 0 - 0"). Returns aana, or null if unparseable.
  */
