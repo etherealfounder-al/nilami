@@ -25,29 +25,51 @@
         <input type="search" name="q" value="{{$q.Query}}" placeholder="{{.S "listing.searchPlaceholder"}}" class="field mt-1.5">
       </label>
 
-      <label class="block">
-        <span class="eyebrow">{{.S "listing.anyStatus"}}</span>
-        <select name="status" class="field mt-1.5 cursor-pointer">
-          <option value="">{{.S "listing.anyStatus"}}</option>
-          {{range $k, $v := $d.StatusCounts}}<option value="{{$k}}" {{if eq $q.Status $k}}selected{{end}}>{{$p.StatusLabel $k}} ({{$v}})</option>{{end}}
-        </select>
-      </label>
+      {{/* The filters are links now, so the search button has to carry them
+           itself or pressing it would quietly clear whatever is set. */}}
+      {{if $q.Status}}<input type="hidden" name="status" value="{{$q.Status}}">{{end}}
+      {{if $q.Type}}<input type="hidden" name="type" value="{{$q.Type}}">{{end}}
+      {{if $q.District}}<input type="hidden" name="district" value="{{$q.District}}">{{end}}
 
-      <label class="block">
-        <span class="eyebrow">{{.S "listing.allTypes"}}</span>
-        <select name="type" class="field mt-1.5 cursor-pointer">
-          <option value="">{{.S "listing.allTypes"}}</option>
-          {{range $t := list "land" "house" "apartment" "commercial"}}<option value="{{$t}}" {{if eq $q.Type $t}}selected{{end}}>{{$p.TypeLabel $t}}</option>{{end}}
-        </select>
-      </label>
+      {{/*
+        The filters.
 
-      <label class="block">
-        <span class="eyebrow">{{.S "listing.allDistricts"}}</span>
-        <select name="district" class="field mt-1.5 cursor-pointer">
-          <option value="">{{.S "listing.allDistricts"}}</option>
-          {{range $d.Districts}}<option value="{{.}}" {{if eq $q.District .}}selected{{end}}>{{.}}</option>{{end}}
-        </select>
-      </label>
+        Lists of links in a <details>, not selects: a native select's open list
+        is drawn by the operating system, which on this page meant a grey
+        system popup over a notice. These pages run no JavaScript — that is
+        what makes a forwarded link show a title and a photograph — so the
+        panel's control is not available here, and <details> gives the same
+        disclosure for free. Each choice being an address also means a
+        filtered register can be shared and crawled. See filters.go.
+
+        The matching `name` makes them one group: opening any of them closes
+        the others, which is the one thing a native select did better.
+      */}}
+      {{range $f := $d.Filters $p}}
+      <div class="block">
+        <span class="eyebrow">{{$f.Label}}</span>
+        <details name="register-filter" class="group relative mt-1.5 block">
+        {{/* The summary is the field itself, so the whole box opens it — a
+             caption is not a target anyone aims at. */}}
+        <summary class="field flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden {{if $f.Chosen}}border-accent{{end}}">
+          <span class="truncate {{if not $f.Chosen}}text-content-faint{{end}}">{{$f.Current}}</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+               class="size-4 shrink-0 text-content-faint transition-transform duration-150 group-open:rotate-180"><path d="M4 6.5l4 4 4-4"/></svg>
+        </summary>
+        <ul class="absolute inset-x-0 top-full z-40 mt-1.5 max-h-64 overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-lift">
+          {{range $o := $f.Options}}
+          <li>
+            <a href="{{$o.Href}}" {{if $o.Chosen}}aria-current="true"{{end}}
+               class="flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors {{if $o.Chosen}}bg-accent-wash text-accent{{else}}text-content hover:bg-accent-wash hover:text-accent{{end}}">
+              <span class="flex-1 truncate">{{$o.Label}}</span>
+              {{if $o.Count}}<span class="shrink-0 text-xs text-content-faint">{{$o.Count}}</span>{{end}}
+            </a>
+          </li>
+          {{end}}
+        </ul>
+        </details>
+      </div>
+      {{end}}
 
     </div>
 

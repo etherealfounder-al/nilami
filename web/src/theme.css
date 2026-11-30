@@ -361,39 +361,21 @@ body {
 /*
  * Selects.
  *
- * A native select draws its own arrow, in a colour the operating system picks
- * — which on the dark theme is a dark glyph on a dark field. The appearance is
- * reset and the chevron drawn here instead, inline so it costs no request, and
- * in a colour that comes from the theme. Padding on the end makes room for it,
- * and flips with the writing direction so a right-to-left locale is not left
- * with the text under the arrow.
+ * Nothing in this project renders a native <select> any more. The panel uses
+ * a headless combobox so the open list can be styled at all, and the public
+ * register uses <details> and a list of links because it runs no JavaScript.
+ * The rules that reset the native arrow went with them; what is left is the
+ * summary a <details> opens from, which must not draw the browser's marker
+ * beside the chevron this design already provides.
  */
-select.field {
+summary.field,
+.field > summary {
   cursor: pointer;
-  appearance: none;
-  padding-inline-end: 2.25rem;
-  /* The chevron's colour is baked into the data URI — a background image
-     cannot read currentColor — so each theme gets its own, rather than one
-     grey that is too dark on night and too pale on day. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238c887c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5l4 4 4-4'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 1rem;
+  list-style: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) select.field {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236d7889' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5l4 4 4-4'/%3E%3C/svg%3E");
-  }
-}
-
-:root[data-theme="dark"] select.field {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236d7889' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5l4 4 4-4'/%3E%3C/svg%3E");
-}
-
-select.field:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+summary::-webkit-details-marker {
+  display: none;
 }
 
 /*
