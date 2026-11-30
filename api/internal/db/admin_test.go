@@ -175,18 +175,6 @@ func TestForeignIDsReturnNothing(t *testing.T) {
 	if _, err := d.AuctionDetail(ctx, staffScope(f.staffA, f.orgA), f.auctionB.String()); err == nil {
 		t.Fatal("staff A read institution B's auction by id")
 	}
-
-	// Bidder records are personal data, so this is the one that matters most.
-	biddersDoc, biddersErr := d.Bidders(ctx, staffScope(f.staffA, f.orgA), f.auctionB.String())
-	bidders := decodeList(t, biddersDoc, biddersErr)
-	if len(bidders) != 0 {
-		t.Fatalf("staff A read institution B's bidders: %v", bidders)
-	}
-	ownDoc, ownErr := d.Bidders(ctx, staffScope(f.staffA, f.orgA), f.auctionA.String())
-	own := decodeList(t, ownDoc, ownErr)
-	if len(own) != 1 {
-		t.Fatalf("staff A should see their own bidders, got %d", len(own))
-	}
 }
 
 // An unapproved or unresolved profile must see nothing. This is the case the

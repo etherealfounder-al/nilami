@@ -35,11 +35,6 @@ func (d *DB) Dashboard(ctx context.Context, s auth.Scope) ([]byte, error) {
 			'closing_soon', (select count(*) from auction_rows
 			                  where status = 'open' and submission_deadline >= now()
 			                    and submission_deadline < now() + interval '7 days'),
-			'bidders',    (select count(*) from bidder_records b
-			                where b.auction_id in (select id from auction_rows)),
-			'pending_deposits', (select count(*) from bidder_records b
-			                      where b.auction_id in (select id from auction_rows)
-			                        and b.deposit_status = 'pending'),
 			-- The work is deadline-driven, so the panel needs the deadlines
 			-- themselves rather than a count of them: every live auction in
 			-- date order, which is what the overview's calendar draws.
@@ -135,9 +130,7 @@ func (d *DB) AuctionsList(ctx context.Context, s auth.Scope) ([]byte, error) {
 					-- re-auctioned listing reports the same total.
 					'view_count', coalesce(v.view_count, 0)
 				),
-				'organization_name', o.name,
-				'bidder_count', (select count(*) from bidder_records b
-				                  where b.auction_id = a.id)
+				'organization_name', o.name
 			) as row
 			  from auctions a
 			  join properties p on p.id = a.property_id
@@ -177,21 +170,6 @@ func (d *DB) PropertyDetail(ctx context.Context, s auth.Scope, id string) ([]byt
 		  from properties p
 		 where p.id = $3 and ` + tenant
 	return d.JSON(ctx, q, org, all, id)
-}
-
-// Bidders lists the bidder records for one auction, after confirming the auction
-// belongs to the caller's institution. Without that join a staff member could
-// read any institution's bidders by guessing an auction id — personal data, so
-// the check matters more here than anywhere else.
-func (d *DB) Bidders(ctx context.Context, s auth.Scope, auctionID string) ([]byte, error) {
-	org, all := s.Tenant()
-	const q = `
-		select coalesce(jsonb_agg(to_jsonb(b) order by b.created_at), '[]'::jsonb)
-		  from bidder_records b
-		  join auctions a on a.id = b.auction_id
-		  join properties p on p.id = a.property_id
-		 where b.auction_id = $3 and ` + tenant
-	return d.JSON(ctx, q, org, all, auctionID)
 }
 
 // Staff is the approval queue and the roster.
@@ -299,23 +277,4 @@ func (d *DB) Viewer(ctx context.Context, s auth.Scope) ([]byte, error) {
 		proxied = &id
 	}
 	return d.JSON(ctx, q, org, all, real, proxied)
-}
-
-// AllBidders is the bidder-records page: every bidder in the caller's scope,
-// newest first, with the auction and property it belongs to. Personal data, so
-// it goes through the same tenant predicate as everything else.
-func (d *DB) AllBidders(ctx context.Context, s auth.Scope) ([]byte, error) {
-	org, all := s.Tenant()
-	const q = `
-		select coalesce(jsonb_agg(to_jsonb(b) || jsonb_build_object(
-			'auction', jsonb_build_object(
-				'notice_number', a.notice_number,
-				'property', jsonb_build_object('title', p.title)
-			)
-		) order by b.created_at desc), '[]'::jsonb)
-		  from bidder_records b
-		  join auctions a on a.id = b.auction_id
-		  join properties p on p.id = a.property_id
-		 where ` + tenant
-	return d.JSON(ctx, q, org, all)
 }

@@ -23,9 +23,6 @@ func (h Admin) writeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /v1/admin/auctions/{id}", h.saveAuction)
 	mux.HandleFunc("PATCH /v1/admin/auctions/{id}/status", h.setAuctionStatus)
 
-	mux.HandleFunc("POST /v1/admin/bidders", h.addBidder)
-	mux.HandleFunc("PATCH /v1/admin/bidders/{id}/status", h.setBidderStatus)
-	mux.HandleFunc("DELETE /v1/admin/bidders/{id}", h.deleteBidder)
 }
 
 // pathID reads an optional {id}; ok is false when one was given but malformed.
@@ -127,45 +124,4 @@ func (h Admin) setAuctionStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeResult(w, r, s, "auction status", *id, h.DB.SetAuctionStatus(r.Context(), s, *id, body.Status))
-}
-
-func (h Admin) addBidder(w http.ResponseWriter, r *http.Request) {
-	s, ok := staffGate(w, r)
-	if !ok {
-		return
-	}
-	var in db.BidderInput
-	if err := decode(w, r, &in); err != nil {
-		return
-	}
-	id, err := h.DB.AddBidder(r.Context(), s, in)
-	writeResult(w, r, s, "bidder", id, err)
-}
-
-func (h Admin) setBidderStatus(w http.ResponseWriter, r *http.Request) {
-	s, ok := staffGate(w, r)
-	if !ok {
-		return
-	}
-	id, ok := pathID(w, r)
-	if !ok {
-		return
-	}
-	var body statusBody
-	if err := decode(w, r, &body); err != nil {
-		return
-	}
-	writeResult(w, r, s, "bidder status", *id, h.DB.SetBidderStatus(r.Context(), s, *id, body.Status))
-}
-
-func (h Admin) deleteBidder(w http.ResponseWriter, r *http.Request) {
-	s, ok := staffGate(w, r)
-	if !ok {
-		return
-	}
-	id, ok := pathID(w, r)
-	if !ok {
-		return
-	}
-	writeResult(w, r, s, "bidder delete", *id, h.DB.DeleteBidder(r.Context(), s, *id))
 }

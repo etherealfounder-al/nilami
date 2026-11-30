@@ -28,11 +28,9 @@ func (h Admin) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/admin/auctions", h.scoped(h.DB.AuctionsList))
 	mux.HandleFunc("GET /v1/admin/staff", h.scoped(h.DB.Staff))
 	mux.HandleFunc("GET /v1/admin/institutions", h.scoped(h.DB.InstitutionOptions))
-	mux.HandleFunc("GET /v1/admin/bidders", h.scoped(h.DB.AllBidders))
 
 	mux.HandleFunc("GET /v1/admin/properties/{id}", h.byID(h.DB.PropertyDetail))
 	mux.HandleFunc("GET /v1/admin/auctions/{id}", h.byID(h.DB.AuctionDetail))
-	mux.HandleFunc("GET /v1/admin/auctions/{id}/bidders", h.byID(h.DB.Bidders))
 
 	mux.HandleFunc("GET /v1/admin/institution", h.institution)
 	mux.HandleFunc("PATCH /v1/admin/institution", h.updateBranding)

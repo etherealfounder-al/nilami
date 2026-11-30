@@ -5,7 +5,6 @@ import { setViewAsTarget } from "../lib/api";
 import { Mark } from "../components/ui";
 import { AuctionEditor } from "./AuctionEditor";
 import { Auctions } from "./Auctions";
-import { Bidders } from "./Bidders";
 import { Institution } from "./Institution";
 import { Overview } from "./Overview";
 import { Placeholder } from "./Placeholder";
@@ -37,7 +36,6 @@ export function Panel({ viewer }: { viewer: Viewer }) {
     { to: "/", label: "Overview", end: true },
     { to: "/properties", label: "Properties" },
     { to: "/auctions", label: "Auctions" },
-    { to: "/bidders", label: "Bidders" },
     { to: "/institution", label: "Institution" },
     ...(isPlatformAdmin ? [{ to: "/staff", label: "Staff" }] : []),
   ];
@@ -150,7 +148,6 @@ export function Panel({ viewer }: { viewer: Viewer }) {
           <Route path="auctions" element={<Auctions />} />
           <Route path="auctions/new" element={<AuctionEditor mode="new" />} />
           <Route path="auctions/:id" element={<AuctionEditor mode="edit" />} />
-          <Route path="bidders" element={<Bidders />} />
           <Route path="institution" element={<Institution />} />
           {/* Not merely hidden from the navigation: the API scopes every
               answer to the session, so typing the address reaches nothing. */}

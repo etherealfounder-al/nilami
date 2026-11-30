@@ -41,28 +41,6 @@ func TestWritesCannotReachAnotherInstitution(t *testing.T) {
 	if err := d.SetAuctionStatus(ctx, a, f.auctionB, "cancelled"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("status of foreign auction: want ErrNotFound, got %v", err)
 	}
-	if _, err := d.AddBidder(ctx, a, BidderInput{AuctionID: f.auctionB, FullName: "X"}); !errors.Is(err, ErrNotFound) {
-		t.Fatalf("bidder on foreign auction: want ErrNotFound, got %v", err)
-	}
-
-	var bidderB uuid.UUID
-	if err := d.Pool.QueryRow(ctx, `select id from bidder_records where auction_id = $1`, f.auctionB).Scan(&bidderB); err != nil {
-		t.Fatal(err)
-	}
-	if err := d.SetBidderStatus(ctx, a, bidderB, "verified"); !errors.Is(err, ErrNotFound) {
-		t.Fatalf("foreign bidder status: want ErrNotFound, got %v", err)
-	}
-	if err := d.DeleteBidder(ctx, a, bidderB); !errors.Is(err, ErrNotFound) {
-		t.Fatalf("delete foreign bidder: want ErrNotFound, got %v", err)
-	}
-
-	// The bidder list is scoped too: A sees only its own bidder.
-	doc, err := d.AllBidders(ctx, a)
-	rows := decodeList(t, doc, err)
-	if len(rows) != 1 || rows[0]["auction_id"] != f.auctionA.String() {
-		t.Fatalf("AllBidders leaked across institutions: %v", rows)
-	}
-
 	// And nothing of B's changed.
 	var title, status string
 	var bidders int
@@ -131,18 +109,6 @@ func TestStaffWritesLandInTheirOwnInstitution(t *testing.T) {
 	var pdf *string
 	if err := d.Pool.QueryRow(ctx, `select notice_pdf_url from auctions where id = $1`, f.auctionA).Scan(&pdf); err != nil || pdf == nil {
 		t.Fatalf("notice_pdf_url was wiped: %v %v", pdf, err)
-	}
-
-	// The full bidder lifecycle works inside the institution.
-	bid, err := d.AddBidder(ctx, a, BidderInput{AuctionID: f.auctionA, FullName: " Ram "})
-	if err != nil {
-		t.Fatalf("add bidder: %v", err)
-	}
-	if err := d.SetBidderStatus(ctx, a, bid, "verified"); err != nil {
-		t.Fatalf("bidder status: %v", err)
-	}
-	if err := d.DeleteBidder(ctx, a, bid); err != nil {
-		t.Fatalf("delete bidder: %v", err)
 	}
 	if err := d.DeleteProperty(ctx, a, id); err != nil {
 		t.Fatalf("delete own property: %v", err)

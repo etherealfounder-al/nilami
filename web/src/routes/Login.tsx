@@ -65,8 +65,7 @@ export function LoginPage() {
         <span aria-hidden="true" class="h-px w-16 bg-accent/50"></span>
         <p class="max-w-sm text-sm leading-relaxed text-on-deep/55">
           The recovery department's record of collateral offered for sale —
-          properties, auction rounds, and the bidders who have lodged a
-          security against them.
+          the properties, and the auction rounds they are offered in.
         </p>
       </div>
 

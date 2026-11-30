@@ -10,8 +10,6 @@ type Dashboard = {
   auctions: number;
   open: number;
   closing_soon: number;
-  bidders: number;
-  pending_deposits: number;
   at_stake: number;
   by_status: Record<string, number>;
   calendar: {
@@ -67,7 +65,6 @@ export function Overview() {
   }
 
   const queue = [
-    { n: data.pending_deposits, one: "deposit to verify", many: "deposits to verify", to: "/bidders", bad: true },
     { n: data.closing_soon, one: "auction closes this week", many: "auctions close this week", to: "/auctions", bad: true },
     { n: data.properties - data.published, one: "property unpublished", many: "properties unpublished", to: "/properties", bad: false },
   ].filter((q) => q.n > 0);
