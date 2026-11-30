@@ -27,6 +27,16 @@ func SecureHeaders(secure bool, connect ...string) func(http.Handler) http.Handl
 	public := strings.Join([]string{
 		"default-src 'none'",
 		"img-src 'self' https: data:",
+		// Video on the same terms as images, and for the same reason: the
+		// bucket's hostname is configuration, not code. Without this the
+		// notice's walkthrough falls back to default-src 'none' and the
+		// player is empty — a <video> that is refused shows no error, it
+		// simply never starts.
+		//
+		// What may appear in that element is decided before the policy sees
+		// it: web.Video renders only a recognised player or a file, and
+		// anything else yields no element at all.
+		"media-src 'self' https:",
 		"style-src 'self'",
 		// data: as well as self. The bundler inlines a small font subset as a
 		// data URI — the Cyrillic cut of the body face, which this site never
@@ -47,6 +57,9 @@ func SecureHeaders(secure bool, connect ...string) func(http.Handler) http.Handl
 	panel := strings.Join([]string{
 		"default-src 'self'",
 		"img-src 'self' https: data: blob:",
+		// blob: as well, so a chosen video previews from the local file while
+		// it uploads rather than only after it lands.
+		"media-src 'self' https: blob:",
 		"style-src 'self' 'unsafe-inline'",
 		"font-src 'self' data:",
 		// 'self' plus wherever photographs are PUT.

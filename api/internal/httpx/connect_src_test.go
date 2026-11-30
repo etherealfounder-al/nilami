@@ -22,6 +22,15 @@ func TestPanelPolicyAllowsTheUploadOrigin(t *testing.T) {
 	}
 
 	panel := get("/admin/properties/new")
+	// A video uploaded to the bucket has to be playable in the panel and on
+	// the notice. Without media-src both fall back to their default-src and
+	// the player is simply empty — a refused <video> reports nothing.
+	if !strings.Contains(panel, "media-src") {
+		t.Fatalf("panel policy has no media-src; an uploaded video will not play:\n%s", panel)
+	}
+	if pub := get("/auctions/some-slug"); !strings.Contains(pub, "media-src 'self' https:") {
+		t.Fatalf("public policy has no media-src; the notice's walkthrough will not play:\n%s", pub)
+	}
 	if !strings.Contains(panel, "connect-src 'self' "+origin) {
 		t.Fatalf("panel policy does not allow the upload origin:\n%s", panel)
 	}

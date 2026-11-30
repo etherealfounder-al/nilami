@@ -5,6 +5,7 @@ import { api, ApiError } from "../lib/api";
 import { Actions, Field, FormCard, Section, inputCls, labelCls, readForm } from "../components/form";
 import { ImageUploader } from "../components/ImageUploader";
 import { LandAreaFields } from "../components/LandAreaFields";
+import { VideoField } from "../components/VideoField";
 import { Select } from "../components/Select";
 import { parseLandArea } from "../lib/nepal/land-area";
 import { LocationSelects } from "../components/LocationSelects";
@@ -224,9 +225,7 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
             <textarea name="description" rows={5} defaultValue={p?.description}
                       class="w-full border border-line bg-surface p-3.5 text-sm text-content outline-none transition-colors focus:border-accent" />
           </Field>
-          <Field label="Video (YouTube, Vimeo or a direct .mp4 link)">
-            <input name="video_url" type="url" defaultValue={p?.video_url ?? ""} placeholder="https://" class={inputCls} />
-          </Field>
+          <VideoField value={p?.video_url} />
           <div class="space-y-1.5">
             <span class={labelCls}>Photographs</span>
             <ImageUploader urls={photos} onChange={setImages} />

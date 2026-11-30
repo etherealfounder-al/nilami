@@ -22,18 +22,54 @@ func (h Uploads) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/admin/uploads", h.create)
 }
 
-// Only formats a browser can display, and only ones R2 will serve inert.
-// The extension is derived from this map rather than from a filename, so a
-// caller cannot name their way into a key we did not choose.
-var allowedTypes = map[string]string{
-	"image/jpeg": "jpg",
-	"image/png":  "png",
-	"image/webp": "webp",
+// What each kind of upload may contain, and the extension its key gets.
+//
+// Only formats a browser can display or play, and only ones R2 will serve
+// inert. SVG is deliberately absent: it is a document that can carry script,
+// and it would be served from a domain of ours. The extension comes from this
+// table rather than from a filename, so a caller cannot name their way into a
+// key we did not choose.
+//
+// The table is per kind rather than one shared set, which is what keeps a
+// video out of a key signed for a logo: the kind picks the folder, so the two
+// have to agree about what belongs in it.
+var allowedTypes = map[string]map[string]string{
+	"property": {
+		"image/jpeg": "jpg",
+		"image/png":  "png",
+		"image/webp": "webp",
+	},
+	"organization": {
+		"image/jpeg": "jpg",
+		"image/png":  "png",
+		"image/webp": "webp",
+	},
+	"video": {
+		"video/mp4":  "mp4",
+		"video/webm": "webm",
+		// What an iPhone records. It is played by Safari and Chrome and
+		// refused by Firefox, which is a worse outcome than refusing it here
+		// would be — but an officer standing in front of the property has the
+		// phone they have, and a notice nobody can film is worse still.
+		"video/quicktime": "mov",
+	},
+}
+
+// Where each kind is filed.
+var uploadPrefix = map[string]string{
+	"property":     "properties/",
+	"organization": "organizations/",
+	"video":        "videos/",
 }
 
 // Long enough for a slow connection to finish a large photograph, short enough
 // that a leaked URL is worth little.
 const uploadWindow = 10 * time.Minute
+
+// A walkthrough is two orders of magnitude larger than a photograph, and the
+// officer sending it is on the connection available at the property. Ten
+// minutes would expire mid-upload and present as a failure with no cause.
+const videoUploadWindow = 2 * time.Hour
 
 type uploadRequest struct {
 	Kind        string `json:"kind"`
@@ -56,23 +92,24 @@ func (h Uploads) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ext, ok := allowedTypes[body.ContentType]
+	kinds, ok := allowedTypes[body.Kind]
 	if !ok {
+		httpx.Error(w, http.StatusBadRequest,
+			"kind must be property, organization or video", nil)
+		return
+	}
+	ext, ok := kinds[body.ContentType]
+	if !ok {
+		if body.Kind == "video" {
+			httpx.Error(w, http.StatusUnsupportedMediaType,
+				"only MP4, WebM and QuickTime video can be uploaded", nil)
+			return
+		}
 		httpx.Error(w, http.StatusUnsupportedMediaType,
 			"only JPEG, PNG and WebP images can be uploaded", nil)
 		return
 	}
-
-	var prefix string
-	switch body.Kind {
-	case "property":
-		prefix = "properties/"
-	case "organization":
-		prefix = "organizations/"
-	default:
-		httpx.Error(w, http.StatusBadRequest, "kind must be property or organization", nil)
-		return
-	}
+	prefix := uploadPrefix[body.Kind]
 
 	// A fresh name for every upload, never one derived from the record it
 	// belongs to.
@@ -87,7 +124,12 @@ func (h Uploads) create(w http.ResponseWriter, r *http.Request) {
 	// the key did not exist when the URL was signed.
 	key := prefix + uuid.NewString() + "." + ext
 
-	url, err := h.Store.PresignPut(key, body.ContentType, uploadWindow, time.Now())
+	window := uploadWindow
+	if body.Kind == "video" {
+		window = videoUploadWindow
+	}
+
+	url, err := h.Store.PresignPut(key, body.ContentType, window, time.Now())
 	if err != nil {
 		if errors.Is(err, storage.ErrNotConfigured) {
 			httpx.Error(w, http.StatusServiceUnavailable,
@@ -102,7 +144,7 @@ func (h Uploads) create(w http.ResponseWriter, r *http.Request) {
 		UploadURL: url,
 		PublicURL: h.Store.PublicURL(key),
 		Key:       key,
-		ExpiresIn: int(uploadWindow.Seconds()),
+		ExpiresIn: int(window.Seconds()),
 	})
 }
 

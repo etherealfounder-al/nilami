@@ -73,10 +73,13 @@ export function LogoUploader({
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
+          {/* No SVG. The server has always refused it — an SVG is a document
+              that can carry script, and it would be served from a domain of
+              ours — so offering it here only bought a 415 after the wait. */}
           <label class="btn btn-quiet cursor-pointer">
             <input
               type="file"
-              accept="image/png,image/jpeg,image/svg+xml,image/webp"
+              accept="image/png,image/jpeg,image/webp"
               class="sr-only"
               disabled={busy}
               onChange={(e) => {
