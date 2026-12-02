@@ -286,8 +286,7 @@ func (s *Server) handleSellSubmit(w http.ResponseWriter, r *http.Request) {
 		page.Data = view
 		// 422 rather than 400: the request was understood and is being
 		// answered with the form again, which is what the status is for.
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		s.render(w, r, "sell", page)
+		s.renderStatus(w, r, "sell", page, http.StatusUnprocessableEntity)
 		return
 	}
 
@@ -316,23 +315,20 @@ func (s *Server) handleSellSubmit(w http.ResponseWriter, r *http.Request) {
 		view.Failed = true
 		view.Errors["form"] = page.S("sell.err.tooMany")
 		page.Data = view
-		w.WriteHeader(http.StatusTooManyRequests)
-		s.render(w, r, "sell", page)
+		s.renderStatus(w, r, "sell", page, http.StatusTooManyRequests)
 		return
 	case errors.Is(err, db.ErrValidation):
 		view.Failed = true
 		view.Errors["form"] = page.S("sell.err.form")
 		page.Data = view
-		w.WriteHeader(http.StatusUnprocessableEntity)
-		s.render(w, r, "sell", page)
+		s.renderStatus(w, r, "sell", page, http.StatusUnprocessableEntity)
 		return
 	case err != nil:
 		slog.Error("sale request", "err", err)
 		view.Failed = true
 		view.Errors["form"] = page.S("sell.err.server")
 		page.Data = view
-		w.WriteHeader(http.StatusInternalServerError)
-		s.render(w, r, "sell", page)
+		s.renderStatus(w, r, "sell", page, http.StatusInternalServerError)
 		return
 	}
 
