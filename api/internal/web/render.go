@@ -17,7 +17,7 @@ var tmplFS embed.FS
 // Parsing per request would reread the same bytes on every page view, and a
 // template that fails to parse should stop the process rather than surface as
 // a 500 to the first reader who finds it.
-var pageNames = []string{"home", "auctions", "listing", "how"}
+var pageNames = []string{"home", "auctions", "listing", "how", "sell", "sellstatus"}
 
 func (s *Server) parseTemplates() error {
 	s.templates = map[string]*template.Template{}

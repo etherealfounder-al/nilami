@@ -160,3 +160,18 @@ func (p Page) NepalMap(counts []DistrictCount) []MapPoint {
 	}
 	return pts
 }
+
+// DistrictNames is the 77 districts, for the <datalist> on the sale-request
+// form.
+//
+// Read off the same table the map is drawn from rather than written out again:
+// one of the two lists would otherwise fall behind, and the one that fell
+// behind would be the one nobody looks at. Sorted already, because
+// districtPoints is maintained in alphabetical order.
+func DistrictNames() []string {
+	out := make([]string, 0, len(districtPoints))
+	for _, d := range districtPoints {
+		out = append(out, d.Name)
+	}
+	return out
+}

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { api, ApiError } from "../lib/api";
+import { VehicleFields, readVehicle, type VehicleRecord } from "../components/VehicleFields";
 import { Actions, Field, FormCard, Section, inputCls, labelCls, readForm } from "../components/form";
 import { ImageUploader } from "../components/ImageUploader";
 import { LandAreaFields } from "../components/LandAreaFields";
@@ -38,15 +39,61 @@ type PropertyDetail = {
   is_published: boolean;
   organization_id: string;
   images: { url: string; sort_order: number }[];
+  /** Null on real estate, rather than an object of blanks — which is what
+   *  lets this form pick its fieldset from the record instead of guessing. */
+  vehicle: VehicleRecord | null;
 };
 
-const TYPES = ["land", "house", "apartment", "commercial"];
+/** The lead this listing is being created from, when it is. */
+type SaleRequest = {
+  id: string;
+  kind: string;
+  headline: string;
+  details: string;
+  district: string;
+  municipality: string;
+  address: string;
+  full_name: string;
+  phone: string;
+  expected_price: number | null;
+};
+
+/*
+ * The two vocabularies `type` is written in.
+ *
+ * The server derives `kind` from whichever is chosen and refuses a type from
+ * neither list, so this array decides what the form offers and nothing more —
+ * it is not a second source of truth about which types exist. See
+ * KindForType in the db package, which is the one that is.
+ */
+const PROPERTY_TYPES = ["land", "house", "apartment", "commercial"];
+const VEHICLE_TYPES = ["car", "suv", "van", "motorcycle", "truck", "bus", "tractor", "machinery"];
+
+const TYPE_LABELS: Record<string, string> = {
+  land: "Land", house: "House", apartment: "Apartment", commercial: "Commercial",
+  car: "Car", suv: "SUV / Jeep", van: "Van / Microbus", motorcycle: "Motorcycle",
+  truck: "Truck", bus: "Bus", tractor: "Tractor", machinery: "Heavy equipment",
+};
+
+const TYPE_OPTIONS = [
+  ...PROPERTY_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t], group: "Property" })),
+  ...VEHICLE_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t], group: "Vehicle" })),
+];
+
+const isVehicleType = (t: string) => VEHICLE_TYPES.includes(t);
+
 const FACINGS = ["North", "North-East", "East", "South-East", "South", "South-West", "West", "North-West"];
 
 export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  /* Creating a listing from a lead somebody filed on the public form.
+     The id travels in the query string rather than in the path, because this
+     is the same editor doing the same job — the request only pre-fills it,
+     and the listing is valid whether or not it came from one. */
+  const fromRequest = new URLSearchParams(window.location.search).get("from");
   const [images, setImages] = useState<string[] | null>(null);
   // The selects are controlled now, so their values live here. null means
   // "not touched", which is how the loaded record and a deliberate change
@@ -59,6 +106,12 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
     queryKey: ["property", id],
     queryFn: () => api<PropertyDetail>(`/v1/admin/properties/${encodeURIComponent(id!)}`),
     enabled: mode === "edit" && !!id,
+  });
+
+  const lead = useQuery({
+    queryKey: ["sale-request", fromRequest],
+    queryFn: () => api<SaleRequest>(`/v1/admin/sale-requests/${encodeURIComponent(fromRequest!)}`),
+    enabled: mode === "new" && !!fromRequest,
   });
 
   // Which institutions this account may file under. A platform administrator
@@ -84,22 +137,66 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
   });
 
   const save = useMutation({
-    mutationFn: (body: Record<string, unknown>) =>
-      mode === "edit"
-        ? api(`/v1/admin/properties/${encodeURIComponent(id!)}`, { method: "PUT", body })
-        : api("/v1/admin/properties", { method: "POST", body }),
+    mutationFn: async (body: Record<string, unknown>) => {
+      const saved = await (mode === "edit"
+        ? api<{ id: string }>(`/v1/admin/properties/${encodeURIComponent(id!)}`, { method: "PUT", body })
+        : api<{ id: string }>("/v1/admin/properties", { method: "POST", body }));
+
+      /* Linking the lead is a second call rather than a field on the form.
+         The editor is the ordinary one and has no business knowing about
+         requests, and this way a listing that saved but failed to link is
+         still a listing — which is the right way round for it to fail. The
+         officer sees the error and the request is still in the queue. */
+      if (fromRequest) {
+        await api(`/v1/admin/sale-requests/${encodeURIComponent(fromRequest)}/listing`, {
+          method: "POST",
+          body: { property_id: saved.id },
+        });
+      }
+      return saved;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["properties"] });
       queryClient.invalidateQueries({ queryKey: ["property", id] });
-      navigate("/properties");
+      queryClient.invalidateQueries({ queryKey: ["sale-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      navigate(fromRequest ? "/requests" : "/properties");
     },
   });
 
   if (mode === "edit" && existing.isPending) return <Loading />;
   if (mode === "edit" && existing.error) return <ErrorNote message={existing.error.message} />;
+  // Waited for rather than filled in afterwards: these are uncontrolled
+  // inputs reading defaultValue once, so a record that arrives after the
+  // first render would never reach them.
+  if (mode === "new" && fromRequest && lead.isPending) return <Loading />;
 
-  const p = existing.data;
+  const r = lead.data;
+  /* The lead, shaped like the record this form already knows how to read, so
+     there is one path through the markup rather than a ternary on every
+     field. Only what an owner can reasonably assert: their own description
+     and where the thing is. Never the price — an asking price is what they
+     hope for, and the appraised value on the notice is the institution's
+     own judgement. */
+  const p: Partial<PropertyDetail> | undefined = existing.data ??
+    (r
+      ? {
+          title: r.headline,
+          description: [r.details, `Filed by ${r.full_name} · ${r.phone}`]
+            .filter(Boolean)
+            .join("\n\n"),
+          district: r.district,
+          municipality: r.municipality,
+          address: r.address,
+          type: r.kind === "vehicle" ? "car" : "land",
+        }
+      : undefined);
   const photos = images ?? (p?.images ?? []).slice().sort((a, b) => a.sort_order - b.sort_order).map((i) => i.url);
+
+  // Which half of the form is on the page. The chosen type decides it, the
+  // same way the server derives the kind from the type.
+  const activeType = type_ ?? p?.type ?? "house";
+  const vehicle = isVehicleType(activeType);
 
   function onSubmit(e: Event) {
     e.preventDefault();
@@ -131,19 +228,53 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
       video_url: f.strOrNull("video_url"),
       is_published: f.bool("is_published"),
       image_urls: photos,
+      // Null for real estate. The server would drop it anyway — the type
+      // decides, and a vehicle sent against type 'land' is refused — but
+      // sending it would be claiming something this form does not mean.
+      vehicle: isVehicleType(f.str("type")) ? readVehicle(f) : null,
     });
   }
 
   return (
     <div class="space-y-8">
-      <PageHeader title={mode === "edit" ? "Edit property" : "New property"} />
+      <PageHeader
+        title={
+          mode === "edit"
+            ? "Edit listing"
+            : fromRequest
+              ? "New listing from a request"
+              : "New listing"
+        }
+      />
+
+      {/* Where the fields came from, said plainly: an officer editing a
+          pre-filled form should know which parts somebody else wrote. */}
+      {r && (
+        <div class="rounded-lg border border-accent/40 bg-accent-wash p-4">
+          <p class="text-sm font-semibold text-content">
+            Filed by {r.full_name} · {r.phone}
+          </p>
+          <p class="mt-1.5 text-sm leading-relaxed text-content-soft">
+            The title, description and location below are their words, not ours — check them against
+            the documents before publishing. Saving this listing marks the request accepted and shows
+            the owner a link to it.
+            {r.expected_price != null && (
+              <>
+                {" "}They hoped for about Rs {r.expected_price.toLocaleString("en-IN")}, which is not
+                carried into the notice: the appraised value is the institution's own judgement.
+              </>
+            )}
+          </p>
+        </div>
+      )}
+
       {remove.error && <ErrorNote message={remove.error.message} />}
         {save.error && (
         <ErrorNote
           message={
             save.error instanceof ApiError
               ? save.error.message
-              : "The property could not be saved."
+              : "The listing could not be saved."
           }
         />
       )}
@@ -160,10 +291,10 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
             <Field label="Type">
               <Select
                   name="type"
-                  value={type_ ?? p?.type ?? "house"}
+                  value={activeType}
                   onChange={setTypeState}
                   class="mt-1.5"
-                  options={TYPES.map((t) => ({ value: t, label: t[0].toUpperCase() + t.slice(1) }))}
+                  options={TYPE_OPTIONS}
                 />
             </Field>
             <Field label="Institution">
@@ -199,6 +330,15 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
           </div>
         </Section>
 
+        {/* One schedule or the other, mounted rather than hidden: `readForm`
+            reads the form's own DOM, so a field that is not on the page is a
+            field the request does not carry — which is what stops a plot of
+            land saving an odometer reading, and a bus a bedroom count. */}
+        {vehicle ? (
+          <Section title="Vehicle particulars">
+            <VehicleFields vehicle={existing.data?.vehicle} />
+          </Section>
+        ) : (
         <Section title="Specifications">
           <div class="grid gap-4 sm:grid-cols-4">
             <LandAreaFields aana={p?.land_area_aana} sqm={p?.land_area_sqm} />
@@ -219,6 +359,7 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
             </Field>
           </div>
         </Section>
+        )}
 
         <Section title="Narrative and media">
           <Field label="Description">
@@ -232,19 +373,23 @@ export function PropertyEditor({ mode }: { mode: "new" | "edit" }) {
           </div>
         </Section>
 
-        <Actions busy={save.isPending} label={mode === "edit" ? "Save changes" : "Create property"}
-                 pendingLabel={mode === "edit" ? "Saving…" : "Creating…"} cancelTo="/admin/properties">
+        {/* "Listing", not "property": this form creates buses too. Cancelling
+            out of a conversion goes back to the queue it came from, because
+            that is where the officer still has work. */}
+        <Actions busy={save.isPending} label={mode === "edit" ? "Save changes" : "Create listing"}
+                 pendingLabel={mode === "edit" ? "Saving…" : "Creating…"}
+                 cancelTo={fromRequest ? "/admin/requests" : "/admin/properties"}>
           {mode === "edit" && (
             <button
               type="button"
               disabled={remove.isPending}
               onClick={() => {
-                if (confirm("Delete this property? This cannot be undone."))
+                if (confirm("Delete this listing? This cannot be undone."))
                   remove.mutate();
               }}
               class="ml-auto text-sm text-content-faint underline-offset-4 transition-colors hover:text-bad hover:underline disabled:opacity-40"
             >
-              {remove.isPending ? "Deleting…" : "Delete property"}
+              {remove.isPending ? "Deleting…" : "Delete listing"}
             </button>
           )}
         </Actions>

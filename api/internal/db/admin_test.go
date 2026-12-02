@@ -45,6 +45,11 @@ func seed(t *testing.T, d *DB) fixture {
 	t.Helper()
 	ctx := context.Background()
 	for _, q := range []string{
+		// Before the properties they reference, so a cascade is not the thing
+		// being relied on here. sale_requests outlives a deleted listing by
+		// design (on delete set null), so it has to be cleared explicitly or
+		// yesterday's leads sit there counting against the flood cap.
+		`delete from sale_requests`,
 		`delete from bidder_records`, `delete from property_view_stats`,
 		`delete from property_images`, `delete from auctions`,
 		`delete from properties`, `delete from profiles`, `delete from organizations`,

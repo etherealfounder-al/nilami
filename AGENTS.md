@@ -54,6 +54,31 @@ working tree holds state a clean checkout does not.
   when DNS does. A find-and-replace across this repository will offer to
   "finish" all four. It is finished.
 
+- **`properties` holds vehicles too.** A bank recovers trucks as well as land
+  and sells them the same way, so `properties.kind` is 'property' or 'vehicle'
+  and the particulars of a vehicle live in `vehicle_details`. One table
+  because every public query joins `properties p`, the public address is
+  /auctions/{slug} and the sitemap is keyed on that slug: a second asset table
+  would mean a union in Listing, HomeSummary, AuctionsIndex, cardJSON and
+  Sitemap, and twins of property_images and property_view_stats, to avoid one
+  left join. The name is now wrong and stays: renaming it is whole-repository
+  churn for no change in behaviour, and if it is ever done it should be its
+  own commit and nothing else's.
+
+  `kind` is derived from `type` in SaveProperty and never taken from the
+  request, so the two cannot disagree. `KindForType` in the db package is the
+  one list of which type belongs to which kind; filters.go and the panel both
+  read from it rather than keeping their own.
+
+- **A migration that adds an enum value may contain nothing else.** Migrate()
+  runs each file in one transaction, and Postgres refuses to *use* a value in
+  the transaction that added it — "unsafe use of new value ... of enum type".
+  So `0003_vehicle_types.sql` holds eight `alter type` lines and no backfill,
+  no default, no check constraint and no partial index naming them; 0004 uses
+  them freely because it is a later transaction. A type *created* from scratch
+  has no such restriction, which is why 0004 creates and uses its own enums in
+  one breath. Getting this wrong fails at boot, not in review.
+
 - **There is one environment.** This database is the only copy of the data.
   Wrap exploratory writes in `begin; … rollback;`, and read `\d <table>` rather
   than guessing a column name.

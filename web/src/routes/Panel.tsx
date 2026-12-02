@@ -1,7 +1,7 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NavLink, Route, Routes } from "react-router";
 import { signOut, type Viewer } from "../lib/session";
-import { setViewAsTarget } from "../lib/api";
+import { api, setViewAsTarget } from "../lib/api";
 import { Mark } from "../components/ui";
 import { AuctionEditor } from "./AuctionEditor";
 import { Auctions } from "./Auctions";
@@ -10,6 +10,7 @@ import { Overview } from "./Overview";
 import { Placeholder } from "./Placeholder";
 import { Properties } from "./Properties";
 import { PropertyEditor } from "./PropertyEditor";
+import { Requests } from "./Requests";
 import { Staff } from "./Staff";
 
 /**
@@ -23,6 +24,17 @@ import { Staff } from "./Staff";
 export function Panel({ viewer }: { viewer: Viewer }) {
   const queryClient = useQueryClient();
 
+  /* The one count in the rail.
+     Leads arrive from the public form rather than being created here, so
+     without a number beside the link nobody has any reason to open it. Read
+     off the dashboard document the overview already fetches, so this costs no
+     extra request — the same cache entry serves both. */
+  const dashboard = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api<{ sale_requests_new: number }>("/v1/admin/dashboard"),
+  });
+  const newRequests = dashboard.data?.sale_requests_new ?? 0;
+
   const proxied = viewer.viewing_as;
   const isPlatformAdmin = proxied
     ? proxied.organization_id === null
@@ -34,8 +46,11 @@ export function Panel({ viewer }: { viewer: Viewer }) {
 
   const nav = [
     { to: "/", label: "Overview", end: true },
-    { to: "/properties", label: "Properties" },
+    { to: "/properties", label: "Listings" },
     { to: "/auctions", label: "Auctions" },
+    // Work that arrives rather than work created here, so it carries the
+    // count: an unread queue nobody is told about is an unread queue.
+    { to: "/requests", label: "Requests", badge: newRequests },
     { to: "/institution", label: "Institution" },
     ...(isPlatformAdmin ? [{ to: "/staff", label: "Staff" }] : []),
   ];
@@ -95,6 +110,13 @@ export function Panel({ viewer }: { viewer: Viewer }) {
               }
             >
               {item.label}
+              {/* Only when there is something waiting: a zero in a badge is
+                  a decoration that teaches a reader to ignore the badge. */}
+              {item.badge ? (
+                <span class="ml-2 rounded-full bg-accent px-1.5 py-0.5 text-[0.6875rem] font-semibold text-on-accent">
+                  {item.badge}
+                </span>
+              ) : null}
             </NavLink>
           ))}
         </nav>
@@ -148,6 +170,7 @@ export function Panel({ viewer }: { viewer: Viewer }) {
           <Route path="auctions" element={<Auctions />} />
           <Route path="auctions/new" element={<AuctionEditor mode="new" />} />
           <Route path="auctions/:id" element={<AuctionEditor mode="edit" />} />
+          <Route path="requests" element={<Requests />} />
           <Route path="institution" element={<Institution />} />
           {/* Not merely hidden from the navigation: the API scopes every
               answer to the session, so typing the address reaches nothing. */}

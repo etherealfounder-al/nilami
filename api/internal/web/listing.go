@@ -24,7 +24,83 @@ func (p Page) Facts() []Fact {
 	if !ok {
 		return nil
 	}
-	prop := l.Property
+	// Which schedule this is, decided by the kind rather than by whether the
+	// particulars happen to be filled in. A notice recorded as a vehicle with
+	// no vehicle row yet should show a short schedule, not a property's one
+	// offering it a bedroom count.
+	if l.Property.IsVehicle() {
+		return p.vehicleFacts(l.Property)
+	}
+	return p.propertyFacts(l.Property)
+}
+
+// vehicleFacts is the schedule a vehicle notice carries.
+//
+// Ordered the way the paperwork is read rather than the way the columns are
+// stored: what it is, then what it has done, then the numbers that have to
+// match the vehicle in the yard, then the two clearances that are a cost to
+// whoever wins it, and last where to go and look at it.
+//
+// The identity plate at the top of the page shows the registration, name and
+// year again. That repetition is deliberate and already the house style — the
+// masthead sets the minimum bid twice, compact and in full — because the block
+// is a headline and this is the record.
+func (p Page) vehicleFacts(prop Property) []Fact {
+	facts := []Fact{
+		// Its own label: "Property type — Truck" was what the shared one
+		// produced, which is a schedule arguing with itself in its first row.
+		{p.S("detail.facts.vehicleType"), p.TypeLabel(prop.Type)},
+		{p.S("detail.facts.offeredBy"), prop.Organization.Display(p.Lang)},
+	}
+	v := prop.Vehicle
+	if v == nil {
+		// Nothing recorded yet. Where it is, is still true.
+		return append(facts, Fact{p.S("detail.facts.location"), prop.Where()})
+	}
+
+	add := func(label, value string) {
+		if value != "" {
+			facts = append(facts, Fact{label, value})
+		}
+	}
+	add(p.S("detail.facts.make"), v.Make)
+	add(p.S("detail.facts.model"), v.Model)
+	if v.ManufactureYear != nil && *v.ManufactureYear > 0 {
+		add(p.S("detail.facts.manufactureYear"), strconv.Itoa(*v.ManufactureYear))
+	}
+	if v.OdometerKm != nil && *v.OdometerKm > 0 {
+		add(p.S("detail.facts.odometer"), p.Km(*v.OdometerKm))
+	}
+	if v.EngineCC != nil && *v.EngineCC > 0 {
+		add(p.S("detail.facts.engine"), p.CC(*v.EngineCC))
+	}
+	add(p.S("detail.facts.fuel"), p.FuelLabel(v.Fuel))
+	add(p.S("detail.facts.transmission"), p.TransmissionLabel(v.Transmission))
+	if v.Seats != nil && *v.Seats > 0 {
+		add(p.S("detail.facts.seats"), strconv.Itoa(*v.Seats))
+	}
+	add(p.S("detail.facts.colour"), v.Colour)
+	add(p.S("detail.facts.condition"), p.ConditionLabel(v.Condition))
+
+	add(p.S("detail.facts.registration"), v.RegistrationNo)
+	add(p.S("detail.facts.chassis"), v.ChassisNo)
+	add(p.S("detail.facts.engineNo"), v.EngineNo)
+
+	if v.InsuranceUntil != nil {
+		add(p.S("detail.facts.insuranceUntil"), p.DateOnly(*v.InsuranceUntil))
+	}
+	if v.TaxClearedUntil != nil {
+		add(p.S("detail.facts.taxClearedUntil"), p.DateOnly(*v.TaxClearedUntil))
+	}
+
+	add(p.S("detail.facts.location"), prop.Where())
+	add(p.S("detail.facts.inspectionAt"), v.InspectionAt)
+	return facts
+}
+
+// propertyFacts is the schedule real estate carries, which is the one this
+// page has always shown.
+func (p Page) propertyFacts(prop Property) []Fact {
 	facts := []Fact{
 		{p.S("detail.facts.type"), p.TypeLabel(prop.Type)},
 		{p.S("detail.facts.offeredBy"), prop.Organization.Display(p.Lang)},

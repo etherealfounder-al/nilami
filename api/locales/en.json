@@ -8,7 +8,9 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeAuto": "Match device",
-    "menu": "Menu"
+    "menu": "Menu",
+    "vehicles": "Vehicles",
+    "sell": "Offer an asset"
   },
   "common": {
     "statuses": {
@@ -23,7 +25,15 @@
       "land": "Land",
       "house": "House",
       "apartment": "Apartment",
-      "commercial": "Commercial"
+      "commercial": "Commercial",
+      "car": "Car",
+      "suv": "SUV / Jeep",
+      "van": "Van / Microbus",
+      "motorcycle": "Motorcycle",
+      "truck": "Truck",
+      "bus": "Bus",
+      "tractor": "Tractor",
+      "machinery": "Heavy equipment"
     },
     "minimumBid": "Minimum bid",
     "npr": "NPR",
@@ -36,14 +46,37 @@
       "leftHM": "{h}h {m}m left"
     },
     "soldDot": "Sold",
-    "closedOn": "Closed {d}"
+    "closedOn": "Closed {d}",
+    "kinds": {
+      "property": "Property",
+      "vehicle": "Vehicle"
+    },
+    "fuel": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "electric": "Electric",
+      "hybrid": "Hybrid",
+      "lpg": "LPG",
+      "cng": "CNG"
+    },
+    "transmission": {
+      "manual": "Manual",
+      "automatic": "Automatic"
+    },
+    "condition": {
+      "running": "Running",
+      "needs_repair": "Needs repair",
+      "not_running": "Not running"
+    },
+    "km": "km",
+    "cc": "cc"
   },
   "home": {
     "statOpen": "Open auctions",
     "statValue": "Combined minimum bids (NPR)",
     "featured": "Featured · Closing soonest",
-    "mapCaption": "Districts with properties currently on offer — tap a marker to filter.",
-    "underAuction": "Properties under auction",
+    "mapCaption": "Districts with lots currently on offer — tap a marker to filter the register",
+    "underAuction": "On the block",
     "viewAll": "View all →",
     "processKicker": "The process",
     "processTitle": "Bidding, in four steps",
@@ -73,13 +106,25 @@
     "lot": "Lot",
     "statDistricts": "Districts",
     "mapCount": {
+      "one": "{n} lot",
+      "other": "{n} lots"
+    },
+    "splitProperties": {
       "one": "{n} property",
-      "other": "{n} properties"
-    }
+      "other": "{n} property"
+    },
+    "splitVehicles": {
+      "one": "{n} vehicle",
+      "other": "{n} vehicles"
+    },
+    "sellKicker": "The other direction",
+    "sellTitle": "Have something that needs selling?",
+    "sellBody": "Land, a house, a vehicle — tell a participating institution what you have and they will come back to you about putting it on the block. Filing a request is free and commits you to nothing.",
+    "sellCta": "Offer an asset"
   },
   "listing": {
-    "title": "All properties",
-    "sub": "Collateral properties currently offered for sale by participating institutions. Filter by type, district, institution, or auction status.",
+    "title": "All lots",
+    "sub": "Collateral property and vehicles currently offered for sale by participating institutions across Nepal.",
     "searchPlaceholder": "Search title or place…",
     "allTypes": "All types",
     "allDistricts": "All districts",
@@ -87,15 +132,17 @@
     "apply": "Apply",
     "clear": "Clear",
     "count": {
-      "one": "{n} property",
-      "other": "{n} properties"
+      "one": "{n} lot",
+      "other": "{n} lots"
     },
     "showing": "Showing {from}–{to} of {total}",
     "pagination": "Pagination",
     "gotoPage": "Go to page {n}",
-    "emptyTitle": "No properties match those filters.",
+    "emptyTitle": "No lots match those filters.",
     "emptySub": "Try clearing a filter or check back soon — new notices are published regularly.",
-    "perPage": "Per page"
+    "perPage": "Per page",
+    "allProperties": "All property",
+    "allVehicles": "All vehicles"
   },
   "detail": {
     "breadcrumb": "Auctions",
@@ -120,7 +167,24 @@
       "bedrooms": "Bedrooms",
       "bathrooms": "Bathrooms",
       "roadAccess": "Road access",
-      "facing": "Facing"
+      "facing": "Facing",
+      "make": "Make",
+      "model": "Model",
+      "manufactureYear": "Year",
+      "odometer": "Odometer",
+      "engine": "Engine",
+      "fuel": "Fuel",
+      "transmission": "Transmission",
+      "seats": "Seats",
+      "colour": "Colour",
+      "condition": "Condition",
+      "registration": "Registration number",
+      "chassis": "Chassis number",
+      "engineNo": "Engine number",
+      "insuranceUntil": "Insured until",
+      "taxClearedUntil": "Road tax cleared until",
+      "inspectionAt": "Where to inspect it",
+      "vehicleType": "Vehicle type"
     },
     "terms": "Terms of sale",
     "docs": "Documents required with your bid",
@@ -148,7 +212,9 @@
     "photoCount": {
       "one": "{n} photograph",
       "other": "{n} photographs"
-    }
+    },
+    "aboutVehicle": "About this vehicle",
+    "detailsVehicle": "Vehicle particulars"
   },
   "how": {
     "kicker": "The process",
@@ -208,7 +274,7 @@
     "ctaButton": "Browse current auctions"
   },
   "footer": {
-    "tagline": "The official portal for collateral properties offered for sale by participating institutions under prevailing recovery laws. All sales are conducted through published auction notices.",
+    "tagline": "The official portal for collateral property and vehicles offered for sale by participating banks and cooperatives in Nepal.",
     "browse": "Browse",
     "allAuctions": "All auctions",
     "openForBids": "Open for bids",
@@ -221,9 +287,128 @@
     ],
     "noticeTitle": "Notice",
     "noticeBody": "Properties are sold on an “as is, where is” basis. Bidders must inspect properties and verify documents with the offering institution before bidding.",
-    "rights": "A multi-institution auction platform (demo)."
+    "rights": "A multi-institution auction platform (demo).",
+    "vehicles": "Vehicles on offer",
+    "sell": "Offer an asset"
   },
   "masthead": {
     "register": "The register"
+  },
+  "sell": {
+    "metaTitle": "Offer an asset for sale · Lilami",
+    "metaDescription": "Ask a participating bank or cooperative to put your land, house or vehicle up for auction. Filing a request is free and commits you to nothing.",
+    "kicker": "Owners",
+    "title": "Ask an institution to sell it for you",
+    "lead": "If you own land, a building or a vehicle you would like sold at auction, tell a participating institution about it. An officer reads every request and contacts you about the documents before anything is published.",
+    "assurances": [
+      "Free to file, and commits you to nothing",
+      "Read by a real officer, not published automatically",
+      "You get a link to follow where it has got to"
+    ],
+    "s1": "What you are offering",
+    "s2": "Where it is",
+    "s3": "How to reach you",
+    "s4": "Your declaration",
+    "kindLabel": "Is this property or a vehicle?",
+    "kindHint": {
+      "property": "Land, a house, an apartment, a shop",
+      "vehicle": "A car, bike, truck, bus or machine"
+    },
+    "headline": "Describe it in one line",
+    "headlinePlaceholder": "e.g. 4 aana with a two-storey house, Budhanilkantha",
+    "headlineHint": "This is the first thing an officer reads, so name the thing and the place.",
+    "details": "Anything else worth knowing",
+    "detailsPlaceholder": "Area or odometer reading, age and condition, whether there is a loan against it, which papers you hold, when it can be seen…",
+    "detailsHint": "The more you write here, the fewer times anyone has to ring you back.",
+    "expectedPrice": "What you hope to get (NPR)",
+    "expectedPricePlaceholder": "50,00,000",
+    "expectedPriceHint": "A figure to start from. It is not a price anyone is held to, yours or theirs.",
+    "optional": "optional",
+    "district": "District",
+    "districtPlaceholder": "Start typing…",
+    "municipality": "Municipality or VDC",
+    "municipalityPlaceholder": "e.g. Budhanilkantha",
+    "address": "Street, ward or landmark",
+    "addressPlaceholder": "e.g. Ward 9, behind the health post",
+    "addressHint": "For a vehicle, where it is currently kept.",
+    "fullName": "Your name",
+    "phone": "Telephone",
+    "phonePlaceholder": "98XXXXXXXX",
+    "phoneHint": "How an officer will reach you. A number that answers matters more than an email here.",
+    "email": "Email",
+    "institution": "Who should see this?",
+    "institutionHint": "Addressing it to one institution keeps it with them. Leaving it open offers it to every institution on the portal until one picks it up.",
+    "noPreference": "No preference",
+    "noPreferenceHint": "Offer it to whoever will take it",
+    "consent": "I own this asset, or I am authorised by its owner to offer it for sale, and the details above are true as far as I know. I understand this is a request and not an agreement to sell.",
+    "privacy": "What you enter here is read by staff at the institution you address it to, and is not published. Nothing is put on this site unless an officer creates a notice from it and tells you first.",
+    "submit": "File this request",
+    "browseInstead": "Just browsing? See what is on offer",
+    "failedTitle": "Not quite filed yet",
+    "failedBody": "Something above needs another look. Nothing you typed has been lost — the fields are marked below.",
+    "nextTitle": "What happens next",
+    "next": [
+      {
+        "title": "An officer reads it",
+        "body": "Requests go into a queue at the institution you addressed it to, or to the portal if you left it open."
+      },
+      {
+        "title": "Somebody rings you",
+        "body": "They will ask about the papers — ownership, any loan against it, and whether it can be inspected."
+      },
+      {
+        "title": "It becomes a notice, or it does not",
+        "body": "If the institution takes it on, they write the notice and it appears on the register. Either way you are told."
+      }
+    ],
+    "err": {
+      "name": "Please give the name an officer should ask for.",
+      "phone": "A telephone number with at least seven digits, please.",
+      "email": "That does not look like an email address. Leave it blank if you would rather not give one.",
+      "headline": "A line or two naming what you are offering.",
+      "price": "A figure in rupees, or leave it blank. Separators are fine.",
+      "consent": "This has to be ticked before a request can be filed.",
+      "tooMany": "A great many requests have come in just now, or several already from this number. Please try again a little later.",
+      "form": "Something in the form was not accepted. Check the fields above and try once more.",
+      "server": "We could not file that, and it was our fault rather than yours. Please try again in a moment."
+    }
+  },
+  "status": {
+    "metaTitle": "Your sale request · Lilami",
+    "metaDescription": "Where a sale request filed on Lilami has got to.",
+    "kicker": "Sale request",
+    "title": "Where your request has got to",
+    "filedTitle": "Filed. We have it.",
+    "filedBody": "Keep the link below — it is the only way back to this page, and there is no account to sign in to. An officer will ring the number you gave.",
+    "ref": "Your reference",
+    "keepTitle": "Keep this link",
+    "keepBody": "Bookmark it, or send it to yourself. If you lose it, ring the institution and read your reference out — they can look it up.",
+    "progressTitle": "Progress",
+    "now": "now",
+    "stage": {
+      "received": "Received",
+      "reviewing": "Being looked at",
+      "decided": "Decided"
+    },
+    "stageBody": {
+      "received": "Your request is in the queue.",
+      "reviewing": "An officer has picked it up and may ring you about the papers.",
+      "decided": "The institution has made up its mind either way."
+    },
+    "acceptedTitle": "Accepted",
+    "acceptedBody": "The institution has taken this on. The notice carries the terms, the deadline and the bid security, and anything still outstanding will be settled with you directly.",
+    "acceptedPending": "The notice is being prepared and will appear on the register shortly.",
+    "viewListing": "See the notice",
+    "declinedTitle": "Not taken forward",
+    "declinedBody": "The institution has decided not to take this one on. That is not a judgement on what you own — it usually means the asset is outside what they handle. You are welcome to file it again addressed to another institution.",
+    "summaryTitle": "What you filed",
+    "what": "What",
+    "kind": "Kind",
+    "where": "Where",
+    "with": "With",
+    "unrouted": "Open to any institution",
+    "filedOn": "Filed",
+    "browse": "See what is on offer",
+    "fileAnother": "File another request"
   }
 }

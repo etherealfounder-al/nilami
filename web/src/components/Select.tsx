@@ -2,7 +2,16 @@ import { useSelect } from "downshift";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-export type Option = { value: string; label: string; hint?: string };
+export type Option = {
+  value: string;
+  label: string;
+  hint?: string;
+  /** A heading this option sits under. Options sharing a group must be
+   *  adjacent, since the heading is emitted when the value changes rather
+   *  than by collecting the list into buckets — which would reorder it, and
+   *  the order of these lists is deliberate. */
+  group?: string;
+};
 
 /** How far the list sits from the control, and how much air it leaves at the
  *  edge of the window before it decides to open upwards instead. */
@@ -145,24 +154,41 @@ export function Select({
       {isOpen && options.length === 0 && (
         <li class="px-3 py-2 text-sm text-content-faint">Nothing to choose</li>
       )}
+      {/* Headings are interleaved rather than nesting the options inside
+          them: downshift indexes a flat list, and wrapping each group in its
+          own <ul> would renumber the items and break type-ahead across a
+          group boundary. The heading is aria-hidden and not an <option>
+          equivalent, so a screen reader reads the list downshift describes. */}
       {isOpen &&
         options.map((o, i) => (
-          <li
-            key={o.value}
-            {...getItemProps({ item: o, index: i })}
-            class={`flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm ${
-              highlightedIndex === i ? "bg-accent-wash text-accent" : "text-content"
-            }`}
-          >
-            <span class="flex-1 truncate">{o.label}</span>
-            {o.hint && <span class="shrink-0 text-xs text-content-faint">{o.hint}</span>}
-            {o.value === value && (
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0" aria-hidden="true">
-                <path d="M3 8.5l3.5 3.5L13 5" />
-              </svg>
+          <>
+            {o.group && o.group !== options[i - 1]?.group && (
+              <li
+                aria-hidden="true"
+                class={`px-3 pb-1 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-content-faint ${
+                  i === 0 ? "pt-1.5" : "mt-1.5 border-t border-line-soft pt-2.5"
+                }`}
+              >
+                {o.group}
+              </li>
             )}
-          </li>
+            <li
+              key={o.value}
+              {...getItemProps({ item: o, index: i })}
+              class={`flex cursor-pointer items-center gap-2 rounded-md py-2 pr-3 text-sm ${
+                o.group ? "pl-5" : "pl-3"
+              } ${highlightedIndex === i ? "bg-accent-wash text-accent" : "text-content"}`}
+            >
+              <span class="flex-1 truncate">{o.label}</span>
+              {o.hint && <span class="shrink-0 text-xs text-content-faint">{o.hint}</span>}
+              {o.value === value && (
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0" aria-hidden="true">
+                  <path d="M3 8.5l3.5 3.5L13 5" />
+                </svg>
+              )}
+            </li>
+          </>
         ))}
     </ul>
   );

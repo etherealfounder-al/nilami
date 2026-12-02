@@ -29,6 +29,63 @@ var (
 
 const maxImages = 40
 
+// The two vocabularies properties.type is written in, and which kind each
+// belongs to.
+//
+// Defined here, in the layer that enforces them, and read by the register's
+// type picker rather than listed again there. Two copies of this would drift,
+// and the drift would show as a vehicle that cannot be filtered to or a
+// notice saved with bedrooms and a tow hitch.
+var (
+	PropertyTypes = []string{"land", "house", "apartment", "commercial"}
+	VehicleTypes  = []string{"car", "suv", "van", "motorcycle", "truck", "bus", "tractor", "machinery"}
+)
+
+// KindForType answers which kind a type belongs to, and "" for a value from
+// neither list.
+func KindForType(t string) string {
+	for _, v := range PropertyTypes {
+		if v == t {
+			return "property"
+		}
+	}
+	for _, v := range VehicleTypes {
+		if v == t {
+			return "vehicle"
+		}
+	}
+	return ""
+}
+
+// VehicleInput is the vehicle half of the property form, absent on real
+// estate.
+//
+// The enum-backed fields are pointers because each is genuinely optional: an
+// officer entering a notice off a fax may not know the transmission, and
+// "unknown" is a different statement from "manual". Empty strings become null
+// through trimPtr, since ” is not a member of any of the three types.
+//
+// The two dates are strings for the reason web.Vehicle documents: they are
+// calendar dates, and giving them a time would move them.
+type VehicleInput struct {
+	Make            string  `json:"make"`
+	Model           string  `json:"model"`
+	ManufactureYear *int    `json:"manufacture_year"`
+	RegistrationNo  string  `json:"registration_no"`
+	ChassisNo       string  `json:"chassis_no"`
+	EngineNo        string  `json:"engine_no"`
+	EngineCC        *int    `json:"engine_cc"`
+	OdometerKm      *int    `json:"odometer_km"`
+	Seats           *int    `json:"seats"`
+	Fuel            *string `json:"fuel"`
+	Transmission    *string `json:"transmission"`
+	Colour          string  `json:"colour"`
+	Condition       *string `json:"condition"`
+	InsuranceUntil  *string `json:"insurance_until"`
+	TaxClearedUntil *string `json:"tax_cleared_until"`
+	InspectionAt    string  `json:"inspection_at"`
+}
+
 // PropertyInput is the property form. OrganizationID is honoured only for a
 // platform administrator; everyone else writes into their own institution
 // whatever the request says.
@@ -37,25 +94,31 @@ type PropertyInput struct {
 	Title          string     `json:"title"`
 	Slug           string     `json:"slug"`
 	Type           string     `json:"type"`
-	Province       string     `json:"province"`
-	District       string     `json:"district"`
-	Municipality   string     `json:"municipality"`
-	Ward           *int       `json:"ward"`
-	Address        string     `json:"address"`
-	LandAreaAana   *float64   `json:"land_area_aana"`
-	LandAreaSqm    *float64   `json:"land_area_sqm"`
-	BuildingFloors *int       `json:"building_floors"`
-	BuiltYear      *int       `json:"built_year"`
-	Bedrooms       *int       `json:"bedrooms"`
-	Bathrooms      *int       `json:"bathrooms"`
-	RoadAccess     *string    `json:"road_access"`
-	Facing         *string    `json:"facing"`
-	Description    string     `json:"description"`
-	Latitude       *float64   `json:"latitude"`
-	Longitude      *float64   `json:"longitude"`
-	VideoURL       *string    `json:"video_url"`
-	IsPublished    bool       `json:"is_published"`
-	ImageURLs      []string   `json:"image_urls"`
+	// Kind is derived from Type rather than taken from the request, so the
+	// two can never disagree — a row marked 'vehicle' with type 'land' would
+	// render a bus with a land area and filter into the wrong group. The
+	// field exists so callers written before vehicles can keep omitting it.
+	Kind           string        `json:"kind"`
+	Vehicle        *VehicleInput `json:"vehicle"`
+	Province       string        `json:"province"`
+	District       string        `json:"district"`
+	Municipality   string        `json:"municipality"`
+	Ward           *int          `json:"ward"`
+	Address        string        `json:"address"`
+	LandAreaAana   *float64      `json:"land_area_aana"`
+	LandAreaSqm    *float64      `json:"land_area_sqm"`
+	BuildingFloors *int          `json:"building_floors"`
+	BuiltYear      *int          `json:"built_year"`
+	Bedrooms       *int          `json:"bedrooms"`
+	Bathrooms      *int          `json:"bathrooms"`
+	RoadAccess     *string       `json:"road_access"`
+	Facing         *string       `json:"facing"`
+	Description    string        `json:"description"`
+	Latitude       *float64      `json:"latitude"`
+	Longitude      *float64      `json:"longitude"`
+	VideoURL       *string       `json:"video_url"`
+	IsPublished    bool          `json:"is_published"`
+	ImageURLs      []string      `json:"image_urls"`
 }
 
 func (in *PropertyInput) normalise() error {
@@ -66,6 +129,28 @@ func (in *PropertyInput) normalise() error {
 	}
 	if in.Title == "" || in.Slug == "" {
 		return ErrValidation
+	}
+
+	// The type decides the kind. An unknown type is refused here rather than
+	// left to the enum cast, so the answer is a 400 about the form instead of
+	// a 500 from a failed cast.
+	in.Kind = KindForType(in.Type)
+	if in.Kind == "" {
+		return ErrValidation
+	}
+	if in.Kind == "vehicle" {
+		// A vehicle notice that does not say what the vehicle is cannot be
+		// bid on, which is the constraint vehicle_details.make carries. Said
+		// here too so the failure is a readable 400 and not a not-null
+		// violation surfacing as one.
+		if in.Vehicle == nil || strings.TrimSpace(in.Vehicle.Make) == "" {
+			return ErrValidation
+		}
+	} else {
+		// Re-typed from a truck to a plot of land: the particulars go with
+		// the type they described. Dropping them is handled in the
+		// transaction below; this stops the input carrying them further.
+		in.Vehicle = nil
 	}
 	if len(in.ImageURLs) > maxImages {
 		return ErrValidation
@@ -134,6 +219,7 @@ func (d *DB) SaveProperty(ctx context.Context, s auth.Scope, id *uuid.UUID, in P
 		in.BuildingFloors, in.BuiltYear, in.Bedrooms, in.Bathrooms,
 		trimPtr(in.RoadAccess), trimPtr(in.Facing), strings.TrimSpace(in.Description),
 		in.Latitude, in.Longitude, trimPtr(in.VideoURL), in.IsPublished,
+		in.Kind,
 	}
 
 	var propertyID uuid.UUID
@@ -142,9 +228,9 @@ func (d *DB) SaveProperty(ctx context.Context, s auth.Scope, id *uuid.UUID, in P
 			insert into properties (organization_id, title, slug, type, province, district,
 				municipality, ward, address, land_area_aana, land_area_sqm, building_floors,
 				built_year, bedrooms, bathrooms, road_access, facing, description,
-				latitude, longitude, video_url, is_published)
+				latitude, longitude, video_url, is_published, kind)
 			values ($1, $2, $3, $4::property_type, $5, $6, $7, $8, $9, $10, $11, $12,
-				$13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
+				$13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23::asset_kind)
 			returning id`, args...).Scan(&propertyID)
 	} else {
 		args = append(args, *id, tenantOrg, all)
@@ -155,11 +241,56 @@ func (d *DB) SaveProperty(ctx context.Context, s auth.Scope, id *uuid.UUID, in P
 			       land_area_aana = $10, land_area_sqm = $11, building_floors = $12,
 			       built_year = $13, bedrooms = $14, bathrooms = $15, road_access = $16,
 			       facing = $17, description = $18, latitude = $19, longitude = $20,
-			       video_url = $21, is_published = $22, updated_at = now()
-			 where p.id = $23 and ($25 or p.organization_id = $24)
+			       video_url = $21, is_published = $22, kind = $23::asset_kind,
+			       updated_at = now()
+			 where p.id = $24 and ($26 or p.organization_id = $25)
 			returning p.id`, args...).Scan(&propertyID)
 	}
 	if err := classify(err); err != nil {
+		return uuid.Nil, err
+	}
+
+	// The particulars, in the same transaction as the row they describe.
+	//
+	// An upsert rather than a delete and an insert, because the pair would
+	// briefly leave a vehicle notice with no vehicle — invisible inside a
+	// transaction, but it also means created_at survives an edit, which is
+	// the small thing that makes "when was this recorded" answerable.
+	if v := in.Vehicle; v != nil {
+		if _, err := tx.Exec(ctx, `
+			insert into vehicle_details (property_id, make, model, manufacture_year,
+				registration_no, chassis_no, engine_no, engine_cc, odometer_km, seats,
+				fuel, transmission, colour, condition, insurance_until,
+				tax_cleared_until, inspection_at)
+			values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+				$11::vehicle_fuel, $12::vehicle_transmission, $13,
+				$14::vehicle_condition, $15::date, $16::date, $17)
+			on conflict (property_id) do update set
+				make = excluded.make, model = excluded.model,
+				manufacture_year = excluded.manufacture_year,
+				registration_no = excluded.registration_no,
+				chassis_no = excluded.chassis_no, engine_no = excluded.engine_no,
+				engine_cc = excluded.engine_cc, odometer_km = excluded.odometer_km,
+				seats = excluded.seats, fuel = excluded.fuel,
+				transmission = excluded.transmission, colour = excluded.colour,
+				condition = excluded.condition,
+				insurance_until = excluded.insurance_until,
+				tax_cleared_until = excluded.tax_cleared_until,
+				inspection_at = excluded.inspection_at`,
+			propertyID, strings.TrimSpace(v.Make), strings.TrimSpace(v.Model),
+			v.ManufactureYear, strings.TrimSpace(v.RegistrationNo),
+			strings.TrimSpace(v.ChassisNo), strings.TrimSpace(v.EngineNo),
+			v.EngineCC, v.OdometerKm, v.Seats,
+			trimPtr(v.Fuel), trimPtr(v.Transmission), strings.TrimSpace(v.Colour),
+			trimPtr(v.Condition), trimPtr(v.InsuranceUntil),
+			trimPtr(v.TaxClearedUntil), strings.TrimSpace(v.InspectionAt),
+		); err != nil {
+			return uuid.Nil, classify(err)
+		}
+	} else if _, err := tx.Exec(ctx,
+		`delete from vehicle_details where property_id = $1`, propertyID); err != nil {
+		// Re-typed to real estate. The row would otherwise sit there unread
+		// until somebody typed it back and found last year's odometer.
 		return uuid.Nil, err
 	}
 

@@ -231,6 +231,14 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /auctions", s.handleAuctions)
 	mux.HandleFunc("GET /auctions/{slug}", s.handleListing)
 
+	// Asking an institution to sell something. See sell.go — the POST needs
+	// no CSRF token because the whole mux is wrapped in Go's cross-origin
+	// protection, and no policy change because form-action 'self' is already
+	// in the shared header.
+	mux.HandleFunc("GET /sell", s.handleSell)
+	mux.HandleFunc("POST /sell", s.handleSellSubmit)
+	mux.HandleFunc("GET /sell/status/{token}", s.handleSellStatus)
+
 	mux.HandleFunc("GET /how-it-works", func(w http.ResponseWriter, r *http.Request) {
 		page := s.newPage(r, "How it works · Lilami",
 			"How a bank asset auction works on Lilami: finding a notice, the bid security deposit, submitting a sealed bid, and what happens on opening day.")

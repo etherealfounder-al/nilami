@@ -17,10 +17,17 @@ func TestFormattingMatchesTheTypeScriptImplementation(t *testing.T) {
 		{"en", "common.countdown.leftDH", []any{"d", 1, "h", 1}, "1d 1h left"},
 		{"en", "common.countdown.leftHM", []any{"h", 5, "m", 30}, "5h 30m left"},
 		{"en", "common.closedOn", []any{"d", "12 Oct 2026"}, "Closed 12 Oct 2026"},
-		{"en", "home.mapCount", []any{"n", 1}, "1 property"},
-		{"en", "home.mapCount", []any{"n", 7}, "7 properties"},
-		{"en", "listing.count", []any{"n", 1}, "1 property"},
-		{"en", "listing.count", []any{"n", 12}, "12 properties"},
+		// "lot", not "property": the register holds vehicles now, and
+		// counting a tractor as a property was wrong in English. The Nepali
+		// cases below are unchanged because सम्पत्ति already covers both, so
+		// only one of the two languages needed rewording.
+		//
+		// These are the assertions about this formatter's output, not about
+		// the wording, so they move with the wording rather than pinning it.
+		{"en", "home.mapCount", []any{"n", 1}, "1 lot"},
+		{"en", "home.mapCount", []any{"n", 7}, "7 lots"},
+		{"en", "listing.count", []any{"n", 1}, "1 lot"},
+		{"en", "listing.count", []any{"n", 12}, "12 lots"},
 		{"en", "listing.showing", []any{"from", 1, "to", 10, "total", 240}, "Showing 1–10 of 240"},
 		{"en", "listing.gotoPage", []any{"n", 3}, "Go to page 3"},
 		{"en", "detail.views", []any{"n", 1}, "1 view"},

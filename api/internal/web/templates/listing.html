@@ -77,6 +77,53 @@
   <div class="mt-8 sm:mt-12 grid gap-x-14 gap-y-8 sm:gap-y-12 lg:grid-cols-[1.55fr_1fr] lg:items-start">
     <div class="set d2 space-y-8 sm:space-y-12">
 
+      {{/*
+        What the vehicle is, before anything else about it.
+
+        The plate is the single most identifying thing on a vehicle notice —
+        it is what a bidder reads off the windscreen in the yard to check they
+        are looking at the right lot — so it goes above the photographs rather
+        than into the schedule of particulars further down. Set like the top
+        of a registration certificate: the number stamped at the left, the
+        name and the three figures that decide whether it is worth a visit
+        beside it.
+
+        The schedule below repeats all of this. That is deliberate and already
+        the house style: the masthead above sets the minimum bid twice, once
+        compact and once in full, because a headline and a record are not the
+        same document.
+      */}}
+      {{with $prop.Vehicle}}{{if .Identified}}
+      <section class="overflow-hidden rounded-xl border border-line bg-surface shadow-soft">
+        <div class="grid gap-5 p-5 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-0 sm:p-0">
+          {{with .RegistrationNo}}
+          <div class="flex flex-col items-start gap-2 sm:items-center sm:p-6">
+            <span class="eyebrow">{{$p.S "detail.facts.registration"}}</span>
+            <span class="plate text-content">{{.}}</span>
+          </div>
+          {{end}}
+
+          <div class="min-w-0 border-t border-line-soft pt-4 sm:border-l sm:border-t-0 sm:p-6 sm:pt-6">
+            {{with .Name}}<p class="display text-[1.375rem] leading-tight text-content sm:text-[1.75rem]">{{.}}</p>{{end}}
+            <p class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-content-soft">
+              {{if .ManufactureYear}}
+                <span><span class="eyebrow !tracking-[0.1em]">{{$p.S "detail.facts.manufactureYear"}}</span>
+                      <span class="figure ml-1.5 text-content">{{.ManufactureYear}}</span></span>
+              {{end}}
+              {{if .OdometerKm}}
+                <span aria-hidden="true" class="text-content-faint/50">·</span>
+                <span><span class="eyebrow !tracking-[0.1em]">{{$p.S "detail.facts.odometer"}}</span>
+                      <span class="figure ml-1.5 text-content">{{$p.Km (derefi .OdometerKm)}}</span></span>
+              {{end}}
+              {{with .Condition}}
+                <span class="chip {{$p.ConditionTone .}}">{{$p.ConditionLabel .}}</span>
+              {{end}}
+            </p>
+          </div>
+        </div>
+      </section>
+      {{end}}{{end}}
+
       {{/* The rest of the photographs. The first already carries the stage
            above, so this is the remainder rather than a repeat of it. */}}
       {{if gt (len $prop.Images) 1}}
@@ -107,14 +154,14 @@
 
       {{with $prop.Description}}
       <section>
-        <h2 class="display border-b border-content pb-2 text-2xl text-content">{{$p.S "detail.about"}}</h2>
+        <h2 class="display border-b border-content pb-2 text-2xl text-content">{{if $prop.IsVehicle}}{{$p.S "detail.aboutVehicle"}}{{else}}{{$p.S "detail.about"}}{{end}}</h2>
         <p class="mt-4 whitespace-pre-line text-[1.0625rem] leading-[1.75] text-content-soft">{{.}}</p>
       </section>
       {{end}}
 
       {{/* Particulars, as a ruled schedule. */}}
       <section>
-        <h2 class="display border-b border-content pb-2 text-2xl text-content">{{.S "detail.details"}}</h2>
+        <h2 class="display border-b border-content pb-2 text-2xl text-content">{{if $prop.IsVehicle}}{{.S "detail.detailsVehicle"}}{{else}}{{.S "detail.details"}}{{end}}</h2>
         <dl class="mt-1">
           {{range .Facts}}
           <div class="flex items-baseline justify-between gap-8 border-b border-line-soft py-3">

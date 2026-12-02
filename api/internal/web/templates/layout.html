@@ -62,10 +62,19 @@
       </a>
 
       <div class="flex items-center gap-3 sm:gap-7">
+        {{/* Vehicles is the register at a filter rather than a page of its
+             own: one index, one sitemap, one set of filters, and the address
+             it points at is one a reader can share — which is what
+             filters.go was written to make true. */}}
         <nav class="hidden items-center gap-7 text-xs uppercase tracking-[0.2em] sm:flex">
           <a href="/auctions" class="text-on-deep/60 transition-colors hover:text-on-deep">{{.S "nav.auctions"}}</a>
+          <a href="/auctions?type=vehicle" class="text-on-deep/60 transition-colors hover:text-on-deep">{{.S "nav.vehicles"}}</a>
           <a href="/how-it-works" class="text-on-deep/60 transition-colors hover:text-on-deep">{{.S "nav.howItWorks"}}</a>
         </nav>
+
+        {{/* The only thing in this masthead that asks the reader for
+             something, so it is the only thing drawn as a control. */}}
+        <a href="/sell" class="hidden shrink-0 rounded-lg border border-accent/50 px-3.5 py-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-accent transition-colors hover:bg-accent hover:text-on-accent lg:block">{{.S "nav.sell"}}</a>
 
         {{/* On a phone the same links live in a disclosure.
 
@@ -85,7 +94,9 @@
           </summary>
           <div class="absolute right-0 top-10 z-50 w-48 rounded-lg border border-on-deep/15 bg-deep p-1.5 shadow-lift">
             <a href="/auctions" class="block rounded-md px-3 py-2 text-sm text-on-deep/75 transition-colors hover:bg-on-deep/10 hover:text-on-deep">{{.S "nav.auctions"}}</a>
+            <a href="/auctions?type=vehicle" class="block rounded-md px-3 py-2 text-sm text-on-deep/75 transition-colors hover:bg-on-deep/10 hover:text-on-deep">{{.S "nav.vehicles"}}</a>
             <a href="/how-it-works" class="block rounded-md px-3 py-2 text-sm text-on-deep/75 transition-colors hover:bg-on-deep/10 hover:text-on-deep">{{.S "nav.howItWorks"}}</a>
+            <a href="/sell" class="mt-1 block rounded-md border border-accent/40 px-3 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent hover:text-on-accent">{{.S "nav.sell"}}</a>
             <a href="/admin" class="block rounded-md px-3 py-2 text-sm text-on-deep/75 transition-colors hover:bg-on-deep/10 hover:text-on-deep">{{if .SignedIn}}{{.S "nav.dashboard"}}{{else}}{{.S "nav.staffSignIn"}}{{end}}</a>
 
             {{/* The edition.
@@ -202,6 +213,8 @@
           <ul class="mt-4 space-y-2.5 text-sm">
             <li><a class="border-b border-transparent transition-colors hover:border-on-deep/40 hover:text-on-deep" href="/auctions">{{.S "footer.allAuctions"}}</a></li>
             <li><a class="border-b border-transparent transition-colors hover:border-on-deep/40 hover:text-on-deep" href="/auctions?status=open">{{.S "footer.openForBids"}}</a></li>
+            <li><a class="border-b border-transparent transition-colors hover:border-on-deep/40 hover:text-on-deep" href="/auctions?type=vehicle">{{.S "footer.vehicles"}}</a></li>
+            <li><a class="border-b border-transparent transition-colors hover:border-on-deep/40 hover:text-on-deep" href="/sell">{{.S "footer.sell"}}</a></li>
             <li><a class="border-b border-transparent transition-colors hover:border-on-deep/40 hover:text-on-deep" href="/how-it-works">{{.S "footer.howItWorks"}}</a></li>
           </ul>
         </div>

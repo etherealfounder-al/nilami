@@ -1,5 +1,7 @@
 package web
 
+import "github.com/UjjwolKayastha/lilami/api/internal/db"
+
 // The register's filters, as lists of addresses rather than controls.
 //
 // A native <select> can be styled shut but not open: the list is drawn by the
@@ -35,12 +37,32 @@ type PickerOption struct {
 	Href   string
 	Count  int // 0 when this filter does not count its matches
 	Chosen bool
+	// Sub marks a choice that sits under the one above it, so the type picker
+	// can offer "All vehicles" and then the eight kinds of vehicle in one
+	// list. Only an indent; it is as selectable as any other row.
+	Sub bool
 }
 
 // statusOrder is the lifecycle, so the status filter reads in the order a
 // notice actually moves through rather than alphabetically — which put
 // "closed" above "open" and read as a list assembled by a machine.
 var statusOrder = []string{"upcoming", "open", "closed", "sold", "cancelled"}
+
+// typeGroups is the one place the two vocabularies are written down: which
+// specific types belong to which kind, and in what order a reader meets them.
+//
+// The register filters on a single `type` parameter that accepts either level,
+// because the two sets share no value — see the comment on the predicate in
+// AuctionsIndex. So this list is only about presentation: it decides that
+// "All vehicles" appears above the eight vehicles and not between the houses.
+var typeGroups = []struct {
+	Kind  string // selects the whole group
+	All   string // dictionary key for the group's own row
+	Types []string
+}{
+	{"property", "listing.allProperties", db.PropertyTypes},
+	{"vehicle", "listing.allVehicles", db.VehicleTypes},
+}
 
 // Filters builds the three pickers above the register.
 //
@@ -84,9 +106,34 @@ func (v indexView) Filters(p Page) []Picker {
 		}
 	}
 
+	// Type, at both levels, and only what this register holds.
+	//
+	// The counts are what make this safe to filter down to: before a single
+	// vehicle is published the group contributes nothing, so the picker reads
+	// exactly as it did when this site sold only land. It also means no row
+	// here is a choice that guarantees an empty page, which is the trap the
+	// districts and statuses above were already written to avoid.
 	var types []PickerOption
-	for _, t := range []string{"land", "house", "apartment", "commercial"} {
-		types = append(types, PickerOption{Value: t, Label: p.TypeLabel(t)})
+	for _, g := range typeGroups {
+		kindTotal := v.KindCounts[g.Kind]
+		if kindTotal == 0 {
+			continue
+		}
+		group := []PickerOption{{Value: g.Kind, Label: p.S(g.All), Count: kindTotal}}
+		for _, t := range g.Types {
+			if n, ok := v.TypeCounts[t]; ok && n > 0 {
+				group = append(group, PickerOption{Value: t, Label: p.TypeLabel(t), Count: n, Sub: true})
+			}
+		}
+		// A group whose own row is the only row in it says nothing the row
+		// beneath would not: one kind of vehicle on the register means "All
+		// vehicles" and "Truck" select the same notices. Offer the specific
+		// one, which is the more useful label.
+		if len(group) == 2 {
+			group = group[1:]
+			group[0].Sub = false
+		}
+		types = append(types, group...)
 	}
 
 	var districts []PickerOption

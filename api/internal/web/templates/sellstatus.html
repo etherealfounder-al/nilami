@@ -1,0 +1,154 @@
+{{define "head"}}<meta name="robots" content="noindex, nofollow">{{end}}
+
+{{/*
+  The owner's own view of their request.
+
+  Reached by holding its link and nothing else — there are no member accounts
+  here, because tracking a request needs an address to come back to and an
+  account for that would need a password reset, an email verification and a
+  mailer, none of which this system has. The link is that address instead.
+
+  Set as a counter receipt: the reference large and separated, the stages as a
+  ruled progression, and the particulars underneath as a record of what was
+  handed in. It is noindex in the header as well as here, and robots.txt
+  refuses the whole path — a capability URL that gets indexed is a capability
+  that has been published.
+*/}}
+{{define "content"}}
+{{$p := .}}{{$d := .Data}}
+
+<main class="mx-auto max-w-[46rem] px-5 pb-14 sm:px-6 sm:pb-24">
+
+  {{/* Arriving straight from the form. Said once, at the top, and gone when
+       the page is opened again later from a bookmark. */}}
+  {{if $d.Filed}}
+  <div class="set d1 mt-8 overflow-hidden rounded-xl border border-accent bg-accent-wash sm:mt-14">
+    <div class="flex items-start gap-3.5 p-5 sm:gap-4 sm:p-6">
+      <span class="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 5"/></svg>
+      </span>
+      <div class="min-w-0">
+        <h1 class="display text-[1.5rem] leading-tight text-content sm:text-[1.875rem]">{{.S "status.filedTitle"}}</h1>
+        <p class="mt-2 text-sm leading-relaxed text-content-soft">{{.S "status.filedBody"}}</p>
+      </div>
+    </div>
+  </div>
+  {{else}}
+  <div class="set d1 py-10 sm:py-16">
+    <p class="eyebrow">{{.S "status.kicker"}}</p>
+    <h1 class="display mt-3 text-[2rem] leading-[1.04] text-content sm:text-[2.75rem]">{{.S "status.title"}}</h1>
+  </div>
+  {{end}}
+
+  {{/*
+    The reference.
+
+    Printed rather than merely present in the address bar, which on a phone is
+    a truncated string behind a tap. Spelled in groups of four because the
+    other half of its job is being read out over a telephone to an officer —
+    the alphabet it is drawn from leaves out everything ambiguous when spoken.
+  */}}
+  <section class="set d2 mt-8 rounded-xl border border-line bg-surface p-5 shadow-soft sm:mt-10 sm:p-7">
+    <h2 class="eyebrow">{{.S "status.ref"}}</h2>
+    <p class="figure mt-2 select-all break-all text-[1.375rem] leading-tight tracking-[0.12em] text-content sm:text-[1.75rem]">{{$d.Grouped}}</p>
+
+    <div class="mt-5 border-t border-line-soft pt-4">
+      <h3 class="eyebrow">{{.S "status.keepTitle"}}</h3>
+      <p class="mt-1.5 text-sm leading-relaxed text-content-soft">{{.S "status.keepBody"}}</p>
+      {{/* Selectable in one tap, and a link as well, so it can be copied from
+           a long-press menu on a phone where select-all is awkward. */}}
+      <a href="{{$d.URL}}" class="mt-3 block select-all break-all rounded-lg border border-line bg-canvas px-3.5 py-3 text-xs leading-relaxed text-content transition-colors hover:border-accent hover:text-accent sm:text-sm">{{$d.URL}}</a>
+    </div>
+  </section>
+
+  {{/*
+    Where it has got to.
+
+    Three stages rather than the four the panel works in: 'new' and
+    'reviewing' are both "with us" as far as an owner is concerned, because
+    the difference between them is which officer has picked the file up.
+  */}}
+  <section class="set d3 mt-10 sm:mt-14">
+    <h2 class="display border-b border-content pb-2 text-xl text-content sm:text-2xl">{{.S "status.progressTitle"}}</h2>
+    <ol class="mt-6">
+      {{range $i, $s := $d.Stages}}
+      <li class="relative flex gap-4 pb-7 last:pb-0">
+        {{/* The rule between the marks, drawn by the item above it so the
+             last one has no tail hanging off it. */}}
+        {{if lt $i 2}}
+        <span aria-hidden="true" class="absolute left-[0.6875rem] top-6 h-full w-px {{if $s.Done}}bg-accent{{else}}bg-line{{end}}"></span>
+        {{end}}
+        <span aria-hidden="true" class="relative z-10 mt-0.5 grid size-[1.375rem] shrink-0 place-items-center rounded-full border-2 {{if $s.Done}}border-accent bg-accent text-on-accent{{else}}border-line bg-canvas{{end}}">
+          {{if $s.Done}}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 5"/></svg>{{end}}
+        </span>
+        <div class="min-w-0 pt-px">
+          <p class="title text-base {{if $s.Done}}text-content{{else}}text-content-faint{{end}}">
+            {{$p.S (printf "status.stage.%s" $s.Key)}}
+            {{if $s.Now}}<span class="ml-2 align-middle text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-accent">{{$p.S "status.now"}}</span>{{end}}
+          </p>
+          <p class="mt-1 text-sm leading-relaxed text-content-soft">{{$p.S (printf "status.stageBody.%s" $s.Key)}}</p>
+        </div>
+      </li>
+      {{end}}
+    </ol>
+  </section>
+
+  {{/* The answer, once there is one. */}}
+  {{if $d.Settled}}
+  <section class="set d4 mt-10 rounded-xl border p-5 sm:mt-12 sm:p-7 {{if $d.Accepted}}border-accent bg-accent-wash{{else}}border-line bg-surface{{end}}">
+    <h2 class="display text-[1.375rem] leading-tight text-content sm:text-2xl">
+      {{if $d.Accepted}}{{.S "status.acceptedTitle"}}{{else}}{{.S "status.declinedTitle"}}{{end}}
+    </h2>
+    <p class="mt-2.5 text-sm leading-relaxed text-content-soft">
+      {{if $d.Accepted}}{{.S "status.acceptedBody"}}{{else}}{{.S "status.declinedBody"}}{{end}}
+    </p>
+    {{if and $d.Accepted $d.Live}}
+      <a href="/auctions/{{$d.PropertySlug}}" class="btn btn-primary mt-5">
+        {{.S "status.viewListing"}}
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M6 3.5l5 4.5-5 4.5"/></svg>
+      </a>
+      {{with $d.PropertyTitle}}<p class="mt-2.5 text-xs text-content-soft">{{.}}</p>{{end}}
+    {{else if $d.Accepted}}
+      <p class="mt-4 text-xs text-content-soft">{{.S "status.acceptedPending"}}</p>
+    {{end}}
+  </section>
+  {{end}}
+
+  {{/* What was handed in, as a ruled schedule — the same shape the notices
+       use for their particulars. */}}
+  <section class="set d5 mt-10 sm:mt-14">
+    <h2 class="display border-b border-content pb-2 text-xl text-content sm:text-2xl">{{.S "status.summaryTitle"}}</h2>
+    <dl class="mt-1">
+      <div class="flex items-baseline justify-between gap-8 border-b border-line-soft py-3">
+        <dt class="eyebrow !tracking-[0.1em]">{{.S "status.what"}}</dt>
+        <dd class="text-right text-[0.9375rem] text-content">{{$d.Headline}}</dd>
+      </div>
+      <div class="flex items-baseline justify-between gap-8 border-b border-line-soft py-3">
+        <dt class="eyebrow !tracking-[0.1em]">{{.S "status.kind"}}</dt>
+        <dd class="text-right text-[0.9375rem] text-content">{{.KindLabel $d.Kind}}</dd>
+      </div>
+      {{if or $d.District $d.Municipality}}
+      <div class="flex items-baseline justify-between gap-8 border-b border-line-soft py-3">
+        <dt class="eyebrow !tracking-[0.1em]">{{.S "status.where"}}</dt>
+        <dd class="text-right text-[0.9375rem] text-content">{{with $d.Municipality}}{{.}}{{if $d.District}}, {{end}}{{end}}{{$d.District}}</dd>
+      </div>
+      {{end}}
+      <div class="flex items-baseline justify-between gap-8 border-b border-line-soft py-3">
+        <dt class="eyebrow !tracking-[0.1em]">{{.S "status.with"}}</dt>
+        <dd class="text-right text-[0.9375rem] text-content">
+          {{with $d.OrganizationName}}{{.}}{{else}}<span class="text-content-soft">{{$p.S "status.unrouted"}}</span>{{end}}
+        </dd>
+      </div>
+      <div class="flex items-baseline justify-between gap-8 border-b border-line-soft py-3">
+        <dt class="eyebrow !tracking-[0.1em]">{{.S "status.filedOn"}}</dt>
+        <dd class="figure text-right text-[0.9375rem] text-content">{{.DateTime $d.CreatedAt}}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-line pt-6 sm:mt-14">
+    <a href="/auctions" class="border-b-2 border-content pb-1 display text-lg text-content transition-colors hover:border-accent hover:text-accent">{{.S "status.browse"}}</a>
+    <a href="/sell" class="text-sm text-content-soft transition-colors hover:text-content">{{.S "status.fileAnother"}}</a>
+  </div>
+</main>
+{{end}}

@@ -32,6 +32,11 @@ func (h Admin) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/admin/properties/{id}", h.byID(h.DB.PropertyDetail))
 	mux.HandleFunc("GET /v1/admin/auctions/{id}", h.byID(h.DB.AuctionDetail))
 
+	mux.HandleFunc("GET /v1/admin/sale-requests", h.scoped(h.DB.SaleRequests))
+	mux.HandleFunc("GET /v1/admin/sale-requests/{id}", h.byID(h.DB.SaleRequest))
+	mux.HandleFunc("PATCH /v1/admin/sale-requests/{id}", h.updateSaleRequest)
+	mux.HandleFunc("POST /v1/admin/sale-requests/{id}/listing", h.linkSaleRequest)
+
 	mux.HandleFunc("GET /v1/admin/institution", h.institution)
 	mux.HandleFunc("PATCH /v1/admin/institution", h.updateBranding)
 
@@ -225,6 +230,86 @@ func (h Admin) staffTarget(w http.ResponseWriter, r *http.Request) (auth.Scope, 
 		return s, uuid.Nil, false
 	}
 	return s, target, true
+}
+
+type saleRequestBody struct {
+	Status string `json:"status"`
+	Note   string `json:"staff_note"`
+}
+
+// updateSaleRequest is the triage decision, which is also how an unaddressed
+// lead gets claimed — see UpdateSaleRequest.
+func (h Admin) updateSaleRequest(w http.ResponseWriter, r *http.Request) {
+	s, ok := staffGate(w, r)
+	if !ok {
+		return
+	}
+	id, ok := pathID(w, r)
+	if !ok || id == nil {
+		if ok {
+			httpx.Error(w, http.StatusBadRequest, "id is required", nil)
+		}
+		return
+	}
+	var body saleRequestBody
+	if err := decode(w, r, &body); err != nil {
+		return
+	}
+	err := h.DB.UpdateSaleRequest(r.Context(), s, *id, body.Status, body.Note)
+	switch {
+	case errors.Is(err, db.ErrValidation):
+		httpx.Error(w, http.StatusBadRequest, "That is not one of the four states a request can be in.", nil)
+	case errors.Is(err, db.ErrNotFound):
+		httpx.Error(w, http.StatusNotFound, "no such request", nil)
+	case err != nil:
+		httpx.Error(w, http.StatusInternalServerError, "could not update the request", err)
+	default:
+		slog.Info("sale request triaged", "by", s.UserID, "id", *id, "status", body.Status)
+		httpx.JSON(w, http.StatusOK, map[string]any{"ok": true})
+	}
+}
+
+type linkListingBody struct {
+	PropertyID string `json:"property_id"`
+}
+
+// linkSaleRequest records which listing a request became.
+//
+// A second call rather than a field on the property form: the editor is the
+// ordinary one and has no business knowing about leads, and a listing that
+// saved but failed to link is a listing — which is the right way round for
+// that to fail.
+func (h Admin) linkSaleRequest(w http.ResponseWriter, r *http.Request) {
+	s, ok := staffGate(w, r)
+	if !ok {
+		return
+	}
+	id, ok := pathID(w, r)
+	if !ok || id == nil {
+		if ok {
+			httpx.Error(w, http.StatusBadRequest, "id is required", nil)
+		}
+		return
+	}
+	var body linkListingBody
+	if err := decode(w, r, &body); err != nil {
+		return
+	}
+	propertyID, err := uuid.Parse(body.PropertyID)
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, "property_id is not a uuid", err)
+		return
+	}
+	err = h.DB.LinkSaleRequestProperty(r.Context(), s, *id, propertyID)
+	switch {
+	case errors.Is(err, db.ErrNotFound):
+		httpx.Error(w, http.StatusNotFound, "no such request, or that listing is not yours", nil)
+	case err != nil:
+		httpx.Error(w, http.StatusInternalServerError, "could not link the listing", err)
+	default:
+		slog.Info("sale request accepted", "by", s.UserID, "id", *id, "property", propertyID)
+		httpx.JSON(w, http.StatusOK, map[string]any{"ok": true})
+	}
 }
 
 type orgRequestBody struct {

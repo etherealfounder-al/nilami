@@ -23,10 +23,13 @@ func TestSitemapIsWellFormedXML(t *testing.T) {
 	if err := xml.Unmarshal(out, &doc); err != nil {
 		t.Fatalf("sitemap does not parse: %v\n%s", err, out)
 	}
-	if len(doc.URLs) != 4 {
-		t.Fatalf("want 3 static addresses and 1 notice, got %d", len(doc.URLs))
+	// Four fixed addresses — the home page, the register, how-it-works and
+	// the form an owner files a request on — then one per notice.
+	const static = 4
+	if len(doc.URLs) != static+1 {
+		t.Fatalf("want %d static addresses and 1 notice, got %d", static, len(doc.URLs))
 	}
-	last := doc.URLs[3]
+	last := doc.URLs[static]
 	if last.Loc != "https://lilami.example/auctions/house-in-lalitpur" {
 		t.Errorf("notice address: %q", last.Loc)
 	}
@@ -48,6 +51,10 @@ func TestSitemapOnlyDatesWhatItKnows(t *testing.T) {
 		"<loc>https://lilami.example/</loc><lastmod>2026-11-02T09:00:00Z</lastmod>",
 		"<loc>https://lilami.example/auctions</loc><lastmod>2026-11-02T09:00:00Z</lastmod>",
 		"<loc>https://lilami.example/how-it-works</loc></url>",
+		// Dateless for the same reason how-it-works is: it does not change
+		// when the register does, and a lastmod a crawler cannot rely on is
+		// worse than none because it believes it.
+		"<loc>https://lilami.example/sell</loc></url>",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in\n%s", want, out)

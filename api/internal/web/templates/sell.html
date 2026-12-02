@@ -1,0 +1,292 @@
+{{define "head"}}<meta property="og:type" content="website">{{end}}
+
+{{/*
+  The lodgement form.
+
+  Every other page here shows a reader a record. This one takes a record from
+  them, and on a site that ships no JavaScript that means a plain POST: the
+  form works before any script has run, the back button behaves, and a
+  rejected submission comes back as a page rather than as a toast that
+  disappears before it is read.
+
+  Set as a form on a counter rather than as a web form — numbered sections,
+  ruled bands between them, the figure and the declaration given their own
+  weight — because what it is asking for is a commitment, not a sign-up.
+*/}}
+{{define "content"}}
+{{$p := .}}{{$d := .Data}}{{$f := $d.Form}}
+
+<section class="relative isolate overflow-hidden bg-deep text-on-deep">
+  {{/* A ruled ground rather than a photograph: there is no lot to show yet —
+       that is the entire point of the page. Two conic washes and a hairline
+       grid, all CSS, so the band carries some depth without a request. */}}
+  <div aria-hidden="true" class="absolute inset-0 -z-10 opacity-[0.07]"
+       style="background-image:linear-gradient(var(--color-on-deep) 1px,transparent 1px),linear-gradient(90deg,var(--color-on-deep) 1px,transparent 1px);background-size:3rem 3rem"></div>
+  <div aria-hidden="true" class="absolute -right-32 -top-32 -z-10 size-[26rem] rounded-full bg-accent/20 blur-3xl"></div>
+
+  <div class="mx-auto max-w-[82rem] px-5 py-12 sm:px-6 sm:py-20">
+    <p class="eyebrow !text-accent">{{.S "sell.kicker"}}</p>
+    <h1 class="set d1 display mt-4 max-w-3xl text-[2.25rem] leading-[1.02] text-on-deep sm:text-[3.5rem] lg:text-[4rem]">{{.S "sell.title"}}</h1>
+    <p class="set d2 mt-5 max-w-2xl leading-relaxed text-on-deep/65 sm:text-lg">{{.S "sell.lead"}}</p>
+
+    <ul class="set d3 mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t border-on-deep/15 pt-6 text-sm text-on-deep/60 sm:mt-11">
+      {{range .List "sell.assurances"}}
+      <li class="flex items-center gap-2">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-accent" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 5"/></svg>
+        {{.}}
+      </li>
+      {{end}}
+    </ul>
+  </div>
+</section>
+
+<main class="mx-auto max-w-[52rem] px-5 pb-12 sm:px-6 sm:pb-20">
+
+  {{/* Why the form came back. Announced as an alert and focusable, so a
+       screen reader is told rather than left to discover it, and so the
+       skip-to-error link below has somewhere to land. */}}
+  {{if $d.Failed}}
+  <div id="form-trouble" role="alert" tabindex="-1" class="set d1 mt-8 rounded-lg border border-bad bg-bad-wash p-4 sm:mt-12 sm:p-5">
+    <p class="title text-bad">{{.S "sell.failedTitle"}}</p>
+    <p class="mt-1.5 text-sm leading-relaxed text-content-soft">
+      {{with $d.Err "form"}}{{.}}{{else}}{{$p.S "sell.failedBody"}}{{end}}
+    </p>
+  </div>
+  {{end}}
+
+  <form method="post" action="/sell" class="set d2 mt-8 space-y-12 sm:mt-14 sm:space-y-16">
+
+    {{/* ── 01 ───────────────────────────────────────────────────────────── */}}
+    <fieldset>
+      <legend class="w-full">
+        <span class="flex items-baseline gap-3 border-b-2 border-content pb-2.5">
+          <span class="figure text-sm text-accent">01</span>
+          <span class="display text-[1.5rem] text-content sm:text-[1.75rem]">{{.S "sell.s1"}}</span>
+        </span>
+      </legend>
+
+      <div class="mt-6 space-y-6">
+        <div>
+          <span class="eyebrow">{{.S "sell.kindLabel"}}</span>
+          {{/* Two radio cards. The highlight is :has() in the stylesheet, so
+               there is no script here and none needed. */}}
+          <div class="mt-2 grid gap-3 sm:grid-cols-2">
+            {{range $k := $d.Kinds}}
+            <label class="pick">
+              <input type="radio" name="kind" value="{{$k}}" {{if eq $f.Kind $k}}checked{{end}} class="shrink-0">
+              <span class="grid size-9 shrink-0 place-items-center rounded-md bg-surface-sunken text-content-soft">
+                {{if eq $k "vehicle"}}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true">
+                    <path d="M3 13.5l1.4-4.7A2 2 0 0 1 6.3 7.4h11.4a2 2 0 0 1 1.9 1.4l1.4 4.7"/>
+                    <path d="M2.5 13.5h19v3.2h-19z"/><circle cx="6.8" cy="18.4" r="1.6"/><circle cx="17.2" cy="18.4" r="1.6"/>
+                  </svg>
+                {{else}}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true">
+                    <path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/>
+                  </svg>
+                {{end}}
+              </span>
+              <span class="min-w-0">
+                <span class="block text-sm font-semibold text-content">{{$p.KindLabel $k}}</span>
+                <span class="block text-xs leading-snug text-content-soft">{{$p.S (printf "sell.kindHint.%s" $k)}}</span>
+              </span>
+            </label>
+            {{end}}
+          </div>
+        </div>
+
+        <label class="block">
+          <span class="eyebrow">{{.S "sell.headline"}}</span>
+          <input type="text" name="headline" value="{{$f.Headline}}" required maxlength="200"
+                 placeholder="{{.S "sell.headlinePlaceholder"}}"
+                 {{with $d.Err "headline"}}aria-invalid="true" aria-describedby="e-headline"{{end}}
+                 class="field mt-1.5">
+          {{with $d.Err "headline"}}<span id="e-headline" class="mt-1.5 block text-xs text-bad">{{.}}</span>
+          {{else}}<span class="mt-1.5 block text-xs text-content-soft">{{$p.S "sell.headlineHint"}}</span>{{end}}
+        </label>
+
+        <label class="block">
+          <span class="eyebrow">{{.S "sell.details"}}</span>
+          <textarea name="details" rows="6" maxlength="4000"
+                    placeholder="{{.S "sell.detailsPlaceholder"}}"
+                    class="field mt-1.5 resize-y leading-relaxed">{{$f.Details}}</textarea>
+          <span class="mt-1.5 block text-xs text-content-soft">{{.S "sell.detailsHint"}}</span>
+        </label>
+
+        <label class="block sm:max-w-xs">
+          <span class="eyebrow">{{.S "sell.expectedPrice"}} <span class="font-normal normal-case tracking-normal text-content-faint">· {{.S "sell.optional"}}</span></span>
+          {{/* Not type=number: a Nepali figure is written 12,00,000 and a
+               number input silently discards a value it cannot parse, so the
+               reader would watch their own price vanish. Text, with a numeric
+               keypad asked for, and the separators stripped on the server. */}}
+          <input type="text" name="expected_price" value="{{$f.ExpectedPrice}}" inputmode="numeric" maxlength="20"
+                 placeholder="{{.S "sell.expectedPricePlaceholder"}}"
+                 {{with $d.Err "expected_price"}}aria-invalid="true" aria-describedby="e-price"{{end}}
+                 class="field figure mt-1.5">
+          {{with $d.Err "expected_price"}}<span id="e-price" class="mt-1.5 block text-xs text-bad">{{.}}</span>
+          {{else}}<span class="mt-1.5 block text-xs text-content-soft">{{$p.S "sell.expectedPriceHint"}}</span>{{end}}
+        </label>
+      </div>
+    </fieldset>
+
+    {{/* ── 02 ───────────────────────────────────────────────────────────── */}}
+    <fieldset>
+      <legend class="w-full">
+        <span class="flex items-baseline gap-3 border-b-2 border-content pb-2.5">
+          <span class="figure text-sm text-accent">02</span>
+          <span class="display text-[1.5rem] text-content sm:text-[1.75rem]">{{.S "sell.s2"}}</span>
+        </span>
+      </legend>
+
+      <div class="mt-6 grid gap-6 sm:grid-cols-2">
+        <label class="block">
+          <span class="eyebrow">{{.S "sell.district"}}</span>
+          {{/* A datalist, not a select: it looks like every other field here,
+               suggests as you type, and accepts anything — which matters,
+               because the list is the 77 districts and a vehicle sitting in a
+               yard is sometimes described by the town instead. */}}
+          <input type="text" name="district" value="{{$f.District}}" list="nepal-districts" maxlength="80"
+                 autocomplete="off" placeholder="{{.S "sell.districtPlaceholder"}}" class="field mt-1.5">
+          <datalist id="nepal-districts">
+            {{range $d.Districts}}<option value="{{.}}"></option>{{end}}
+          </datalist>
+        </label>
+
+        <label class="block">
+          <span class="eyebrow">{{.S "sell.municipality"}}</span>
+          <input type="text" name="municipality" value="{{$f.Municipality}}" maxlength="120"
+                 placeholder="{{.S "sell.municipalityPlaceholder"}}" class="field mt-1.5">
+        </label>
+
+        <label class="block sm:col-span-2">
+          <span class="eyebrow">{{.S "sell.address"}} <span class="font-normal normal-case tracking-normal text-content-faint">· {{.S "sell.optional"}}</span></span>
+          <input type="text" name="address" value="{{$f.Address}}" maxlength="240"
+                 placeholder="{{.S "sell.addressPlaceholder"}}" class="field mt-1.5">
+          <span class="mt-1.5 block text-xs text-content-soft">{{.S "sell.addressHint"}}</span>
+        </label>
+      </div>
+    </fieldset>
+
+    {{/* ── 03 ───────────────────────────────────────────────────────────── */}}
+    <fieldset>
+      <legend class="w-full">
+        <span class="flex items-baseline gap-3 border-b-2 border-content pb-2.5">
+          <span class="figure text-sm text-accent">03</span>
+          <span class="display text-[1.5rem] text-content sm:text-[1.75rem]">{{.S "sell.s3"}}</span>
+        </span>
+      </legend>
+
+      <div class="mt-6 space-y-6">
+        <div class="grid gap-6 sm:grid-cols-2">
+          <label class="block">
+            <span class="eyebrow">{{.S "sell.fullName"}}</span>
+            <input type="text" name="full_name" value="{{$f.FullName}}" required maxlength="120" autocomplete="name"
+                   {{with $d.Err "full_name"}}aria-invalid="true" aria-describedby="e-name"{{end}}
+                   class="field mt-1.5">
+            {{with $d.Err "full_name"}}<span id="e-name" class="mt-1.5 block text-xs text-bad">{{.}}</span>{{end}}
+          </label>
+
+          <label class="block">
+            <span class="eyebrow">{{.S "sell.phone"}}</span>
+            <input type="tel" name="phone" value="{{$f.Phone}}" required maxlength="40" inputmode="tel" autocomplete="tel"
+                   placeholder="{{.S "sell.phonePlaceholder"}}"
+                   {{with $d.Err "phone"}}aria-invalid="true" aria-describedby="e-phone"{{end}}
+                   class="field mt-1.5">
+            {{with $d.Err "phone"}}<span id="e-phone" class="mt-1.5 block text-xs text-bad">{{.}}</span>
+            {{else}}<span class="mt-1.5 block text-xs text-content-soft">{{$p.S "sell.phoneHint"}}</span>{{end}}
+          </label>
+
+          <label class="block sm:col-span-2 sm:max-w-sm">
+            <span class="eyebrow">{{.S "sell.email"}} <span class="font-normal normal-case tracking-normal text-content-faint">· {{.S "sell.optional"}}</span></span>
+            <input type="email" name="email" value="{{$f.Email}}" maxlength="160" autocomplete="email"
+                   {{with $d.Err "email"}}aria-invalid="true" aria-describedby="e-email"{{end}}
+                   class="field mt-1.5">
+            {{with $d.Err "email"}}<span id="e-email" class="mt-1.5 block text-xs text-bad">{{.}}</span>{{end}}
+          </label>
+        </div>
+
+        {{/* Who to send it to. Marks rather than a dropdown: an owner knows
+             their own bank by its logo long before they know its registered
+             name, and "no preference" is first because it is the honest
+             default for someone who does not know who to ask. */}}
+        {{if $d.Orgs}}
+        <div>
+          <span class="eyebrow">{{.S "sell.institution"}}</span>
+          <div class="mt-2 grid gap-2.5 sm:grid-cols-2">
+            <label class="pick">
+              <input type="radio" name="organization_id" value="" {{if not $f.OrganizationID}}checked{{end}} class="shrink-0">
+              <span class="grid size-9 shrink-0 place-items-center rounded-md bg-surface-sunken text-content-faint">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="size-4" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-sm font-semibold text-content">{{.S "sell.noPreference"}}</span>
+                <span class="block text-xs leading-snug text-content-soft">{{.S "sell.noPreferenceHint"}}</span>
+              </span>
+            </label>
+
+            {{range $o := $d.Orgs}}
+            <label class="pick">
+              <input type="radio" name="organization_id" value="{{$o.ID}}" {{if eq $f.OrganizationID $o.ID}}checked{{end}} class="shrink-0">
+              <span class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border border-line bg-canvas">
+                {{with $o.LogoURL}}
+                  <img src="{{.}}" alt="" width="72" height="72" loading="lazy" decoding="async" class="size-full object-contain p-0.5">
+                {{else}}
+                  <span aria-hidden="true" class="text-xs font-semibold text-content-faint">{{$p.Monogram ($o.Display $p.Lang)}}</span>
+                {{end}}
+              </span>
+              <span class="min-w-0 text-sm font-semibold leading-snug text-content">{{$o.Display $p.Lang}}</span>
+            </label>
+            {{end}}
+          </div>
+          <span class="mt-2 block text-xs text-content-soft">{{.S "sell.institutionHint"}}</span>
+        </div>
+        {{end}}
+      </div>
+    </fieldset>
+
+    {{/* ── 04 ───────────────────────────────────────────────────────────── */}}
+    <fieldset>
+      <legend class="w-full">
+        <span class="flex items-baseline gap-3 border-b-2 border-content pb-2.5">
+          <span class="figure text-sm text-accent">04</span>
+          <span class="display text-[1.5rem] text-content sm:text-[1.75rem]">{{.S "sell.s4"}}</span>
+        </span>
+      </legend>
+
+      {{/* The one thing on this page that is a statement rather than data,
+           so it is given its own band instead of a checkbox in a margin. */}}
+      <label class="pick mt-6 !items-start !p-4 sm:!p-5">
+        <input type="checkbox" name="consent" value="1" {{if $f.Consent}}checked{{end}} required
+               {{with $d.Err "consent"}}aria-invalid="true" aria-describedby="e-consent"{{end}}
+               class="mt-0.5 shrink-0">
+        <span class="min-w-0">
+          <span class="block text-sm leading-relaxed text-content">{{.S "sell.consent"}}</span>
+          {{with $d.Err "consent"}}<span id="e-consent" class="mt-1.5 block text-xs font-semibold text-bad">{{.}}</span>{{end}}
+        </span>
+      </label>
+
+      <p class="mt-4 text-xs leading-relaxed text-content-soft">{{.S "sell.privacy"}}</p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 border-t-2 border-content pt-6">
+        <button type="submit" class="btn btn-primary !px-6 !py-3 !text-base">{{.S "sell.submit"}}</button>
+        <a href="/auctions" class="text-sm text-content-soft transition-colors hover:text-content">{{.S "sell.browseInstead"}}</a>
+      </div>
+    </fieldset>
+  </form>
+
+  {{/* What happens next, after the button rather than before it: nobody reads
+       a process description until they have decided to start. */}}
+  <section class="mt-14 border-t border-line pt-8 sm:mt-20">
+    <h2 class="eyebrow">{{.S "sell.nextTitle"}}</h2>
+    <ol class="mt-5 grid gap-6 sm:grid-cols-3 sm:gap-8">
+      {{range $i, $step := .Items "sell.next"}}
+      <li>
+        <span class="figure text-sm text-accent">{{printf "%02d" (add $i 1)}}</span>
+        <h3 class="title mt-1.5 text-base text-content">{{index $step "title"}}</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-content-soft">{{index $step "body"}}</p>
+      </li>
+      {{end}}
+    </ol>
+  </section>
+</main>
+{{end}}

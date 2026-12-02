@@ -90,6 +90,48 @@ func trimFloat(f float64, places int) string {
 func (p Page) TypeLabel(t string) string   { return p.S("common.types." + t) }
 func (p Page) StatusLabel(s string) string { return p.S("common.statuses." + s) }
 
+// The three small vocabularies a vehicle notice is written in. Stored as enum
+// values so the same row prints "Diesel" or "डिजल" from one record — see the
+// comment on vehicle_fuel in 0004.
+//
+// Each returns empty for an empty value rather than the dictionary path, so a
+// fact with nothing in it is omitted instead of printing "common.fuel.".
+func (p Page) FuelLabel(v string) string         { return p.enumLabel("common.fuel.", v) }
+func (p Page) TransmissionLabel(v string) string { return p.enumLabel("common.transmission.", v) }
+func (p Page) ConditionLabel(v string) string    { return p.enumLabel("common.condition.", v) }
+func (p Page) KindLabel(v string) string         { return p.enumLabel("common.kinds.", v) }
+
+func (p Page) enumLabel(prefix, v string) string {
+	if v == "" {
+		return ""
+	}
+	return p.S(prefix + v)
+}
+
+// Km and CC are figures with their unit attached, grouped the way every other
+// number on these pages is. A six-digit odometer reading without separators is
+// the one fact on a vehicle notice a reader is most likely to misread by a
+// factor of ten.
+func (p Page) Km(n int) string { return locales.Group(int64(n)) + " " + p.S("common.km") }
+func (p Page) CC(n int) string { return locales.Group(int64(n)) + " " + p.S("common.cc") }
+
+// DateOnly formats a bare calendar date, which is what Postgres sends for a
+// `date` column: "2026-01-31".
+//
+// Not parsed as a timestamp, because it is not one. An insurance certificate
+// expires on a day, and giving that day a time and a zone would shift it for
+// anyone reading from the other side of midnight. The layout matches Date so a
+// clearance date and a deadline are set the same way down a column.
+func (p Page) DateOnly(iso string) string {
+	t, err := time.Parse("2006-01-02", iso)
+	if err != nil {
+		// Whatever the database said, rendered as-is: a date this does not
+		// recognise is better shown than silently dropped from the schedule.
+		return iso
+	}
+	return strconv.Itoa(t.Day()) + " " + monthsEN[int(t.Month())-1] + " " + strconv.Itoa(t.Year())
+}
+
 // Countdown is what the card used to compute in the browser every second.
 //
 // Rendered once, on the server: a page that is otherwise static does not earn
@@ -123,6 +165,26 @@ func (p Page) StatusTone(status string) string {
 	case "sold":
 		return "bg-surface-sunken text-content"
 	case "cancelled":
+		return "bg-bad-wash text-bad"
+	default:
+		return "bg-surface-sunken text-content-soft"
+	}
+}
+
+// ConditionTone colours the chip a vehicle's condition is shown in.
+//
+// Beside StatusTone for the same reason that one exists: a reader scanning a
+// page of lots should see "will not start" in the colour that means it
+// everywhere else on this site. Running is the accent rather than a plain
+// grey, because on a page of recovered vehicles it is the exception worth
+// noticing.
+func (p Page) ConditionTone(c string) string {
+	switch c {
+	case "running":
+		return "bg-accent-wash text-accent"
+	case "needs_repair":
+		return "bg-warn-wash text-warn"
+	case "not_running":
 		return "bg-bad-wash text-bad"
 	default:
 		return "bg-surface-sunken text-content-soft"

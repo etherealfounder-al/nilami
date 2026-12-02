@@ -11,6 +11,7 @@ type Dashboard = {
   open: number;
   closing_soon: number;
   at_stake: number;
+  sale_requests_new: number;
   by_status: Record<string, number>;
   calendar: {
     id: string;
@@ -66,7 +67,10 @@ export function Overview() {
 
   const queue = [
     { n: data.closing_soon, one: "auction closes this week", many: "auctions close this week", to: "/auctions", bad: true },
-    { n: data.properties - data.published, one: "property unpublished", many: "properties unpublished", to: "/properties", bad: false },
+    // First among the non-urgent, because it is the only row here that is
+    // somebody waiting on a reply rather than a record of ours to tidy up.
+    { n: data.sale_requests_new, one: "sale request waiting", many: "sale requests waiting", to: "/requests", bad: false },
+    { n: data.properties - data.published, one: "listing unpublished", many: "listings unpublished", to: "/properties", bad: false },
   ].filter((q) => q.n > 0);
 
   const total = PIPELINE.reduce((sum, k) => sum + (data.by_status[k] ?? 0), 0);

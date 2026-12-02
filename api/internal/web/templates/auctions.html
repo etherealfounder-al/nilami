@@ -56,11 +56,18 @@
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
                class="size-4 shrink-0 text-content-faint transition-transform duration-150 group-open:rotate-180"><path d="M4 6.5l4 4 4-4"/></svg>
         </summary>
-        <ul class="absolute inset-x-0 top-full z-40 mt-1.5 max-h-64 overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-lift">
+        {{/* Taller than it was: the type picker now carries two vocabularies
+             and the row that selects each of them, so a list cut at four
+             entries would hide the vehicles behind a scroll nobody expects
+             in a filter. */}}
+        <ul class="absolute inset-x-0 top-full z-40 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-lift">
           {{range $o := $f.Options}}
           <li>
+            {{/* A sub-choice is indented rather than put in its own group
+                 with a heading: the heading would be the row above it, which
+                 is itself a choice — "All vehicles" selects the lot. */}}
             <a href="{{$o.Href}}" {{if $o.Chosen}}aria-current="true"{{end}}
-               class="flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors {{if $o.Chosen}}bg-accent-wash text-accent{{else}}text-content hover:bg-accent-wash hover:text-accent{{end}}">
+               class="flex items-center gap-2 rounded-md py-2 pr-3 text-sm transition-colors {{if $o.Sub}}pl-7{{else}}pl-3 font-semibold{{end}} {{if $o.Chosen}}bg-accent-wash text-accent{{else}}text-content hover:bg-accent-wash hover:text-accent{{end}}">
               <span class="flex-1 truncate">{{$o.Label}}</span>
               {{if $o.Count}}<span class="shrink-0 text-xs text-content-faint">{{$o.Count}}</span>{{end}}
             </a>

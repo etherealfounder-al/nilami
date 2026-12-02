@@ -63,9 +63,58 @@ type Image struct {
 	SortOrder int    `json:"sort_order"`
 }
 
+// Vehicle is the particulars of a vehicle, and nil on a property.
+//
+// Every field a notice prints, because a notice is read for exactly these.
+// The two dates arrive as "2026-01-31" rather than as a timestamp, which is
+// what they are: a road tax clearance expires on a day, not at an instant, and
+// casting it to a timestamptz to make Go parse it for free would shift it
+// across midnight for half the world's readers.
+type Vehicle struct {
+	Make            string  `json:"make"`
+	Model           string  `json:"model"`
+	ManufactureYear *int    `json:"manufacture_year"`
+	RegistrationNo  string  `json:"registration_no"`
+	ChassisNo       string  `json:"chassis_no"`
+	EngineNo        string  `json:"engine_no"`
+	EngineCC        *int    `json:"engine_cc"`
+	OdometerKm      *int    `json:"odometer_km"`
+	Seats           *int    `json:"seats"`
+	Fuel            string  `json:"fuel"`
+	Transmission    string  `json:"transmission"`
+	Colour          string  `json:"colour"`
+	Condition       string  `json:"condition"`
+	InsuranceUntil  *string `json:"insurance_until"`
+	TaxClearedUntil *string `json:"tax_cleared_until"`
+	InspectionAt    string  `json:"inspection_at"`
+}
+
+// Name is the make and model as one phrase, which is how anyone refers to a
+// vehicle out loud. Either half may be missing, so this is not a concatenation.
+func (v Vehicle) Name() string {
+	switch {
+	case v.Make != "" && v.Model != "":
+		return v.Make + " " + v.Model
+	case v.Make != "":
+		return v.Make
+	default:
+		return v.Model
+	}
+}
+
+// Identified reports whether there is enough to draw the identity plate at the
+// top of the notice: a number plate, or failing that a name to put in its
+// place. A block containing neither would be an empty frame.
+func (v Vehicle) Identified() bool {
+	return v.RegistrationNo != "" || v.Name() != ""
+}
+
 type Property struct {
-	ID           string   `json:"id"`
-	Slug         string   `json:"slug"`
+	ID   string `json:"id"`
+	Slug string `json:"slug"`
+	// Kind is 'property' or 'vehicle': which vocabulary the rest of this row
+	// is written in. Type is the specific one within it — 'land' or 'truck'.
+	Kind         string   `json:"kind"`
 	Title        string   `json:"title"`
 	Type         string   `json:"type"`
 	Province     string   `json:"province"`
@@ -88,7 +137,15 @@ type Property struct {
 	VideoURL     string   `json:"video_url"`
 	Organization Org      `json:"organization"`
 	Images       []Image  `json:"images"`
+	// Vehicle is set only when Kind is 'vehicle'. Nil rather than a zeroed
+	// struct, so a template asks whether there is a vehicle rather than
+	// whether its make happens to be blank — see vehicleJSON in public.go.
+	Vehicle *Vehicle `json:"vehicle"`
 }
+
+// IsVehicle is the one question the templates and the fact table ask, kept
+// here so neither has to know which of the twelve type values mean a vehicle.
+func (p Property) IsVehicle() bool { return p.Kind == "vehicle" }
 
 // Cover is the image a card shows, or empty when the property has none.
 func (p Property) Cover() string {
@@ -142,10 +199,12 @@ type DistrictCount struct {
 }
 
 type HomeData struct {
-	OpenCount int             `json:"open_count"`
-	OpenValue float64         `json:"open_value"`
-	Districts []DistrictCount `json:"districts"`
-	Featured  []Card          `json:"featured"`
+	OpenCount      int             `json:"open_count"`
+	OpenValue      float64         `json:"open_value"`
+	OpenProperties int             `json:"open_properties"`
+	OpenVehicles   int             `json:"open_vehicles"`
+	Districts      []DistrictCount `json:"districts"`
+	Featured       []Card          `json:"featured"`
 }
 
 type IndexData struct {
@@ -157,6 +216,11 @@ type IndexData struct {
 	Districts     []string       `json:"districts"`
 	Organizations []Org          `json:"organizations"`
 	StatusCounts  map[string]int `json:"status_counts"`
+	// What the register actually holds, by specific type and by kind, so the
+	// type picker can offer those and only those. Same reasoning as the
+	// statuses above it.
+	TypeCounts map[string]int `json:"type_counts"`
+	KindCounts map[string]int `json:"kind_counts"`
 }
 
 // Listing is one auction with everything its page shows.

@@ -465,6 +465,94 @@ input[type="number"]::-webkit-inner-spin-button {
   cursor: default;
 }
 
+/*
+ * A choice you can see.
+ *
+ * Radio and checkbox cards, for the public sale-request form. That page ships
+ * no JavaScript, so the highlight is done by :has() reading the state of the
+ * control inside the label — no script, no class toggling, and the selection
+ * survives a browser that never runs either.
+ *
+ * The native control stays visible inside the card rather than being hidden
+ * and reimplemented. In a browser without :has() the card simply does not
+ * light up and the radio dot still says which one is chosen, which is a
+ * degraded appearance rather than an unusable form. It is also the reason the
+ * focus ring is borrowed from the input: the label is not focusable, so
+ * styling the card on :focus-visible would never fire.
+ */
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pick:hover {
+  border-color: var(--color-content-faint);
+}
+
+.pick:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-wash);
+}
+
+.pick:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/*
+ * A field that was rejected.
+ *
+ * Driven by aria-invalid rather than by a class, so the attribute a screen
+ * reader needs is the same one that colours the border — they cannot drift,
+ * and a field cannot end up looking wrong while announcing itself as fine.
+ */
+.field[aria-invalid="true"] {
+  border-color: var(--color-bad);
+}
+
+.field[aria-invalid="true"]:focus {
+  border-color: var(--color-bad);
+  box-shadow: 0 0 0 3px var(--color-bad-wash);
+}
+
+/*
+ * The plate.
+ *
+ * A vehicle's registration number, set the way it is stamped rather than as
+ * another row in a table: tabular figures, wide tracking, and a double rule
+ * from a border plus an inset shadow, which is the embossed edge of a real
+ * plate at one line of CSS.
+ *
+ * Deliberately not in Nepal's own plate colours. Those encode whether a
+ * vehicle is private, public or government, and getting that wrong on an
+ * auction notice would be a statement about the lot rather than a decorative
+ * slip. currentColor keeps it honest and lets it sit on either ground.
+ */
+.plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 10ch;
+  padding: 0.4rem 0.75rem;
+  border: 2px solid currentColor;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 /* A card: the one surface treatment, used everywhere something is grouped. */
 .card {
   background: var(--color-surface);

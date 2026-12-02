@@ -31,6 +31,32 @@
              tap area on a phone than the title alone. */}}
         <a href="/auctions/{{$prop.Slug}}" class="after:absolute after:inset-0 after:content-['']">{{$prop.Title}}</a>
       </h3>
+      {{/*
+        A vehicle's four figures, where a property's row shows its place.
+
+        The same purpose the land area serves on a property card: the one line
+        that lets a reader decide whether to open the notice. A fifteen-year-old
+        bus that will not start and a two-year-old pickup are the same shape in
+        a photograph and nothing alike as a lot, and the card is where that
+        difference has to be visible.
+      */}}
+      {{with $prop.Vehicle}}
+      <p class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm leading-snug text-content-soft">
+        {{if .ManufactureYear}}<span class="figure text-content">{{.ManufactureYear}}</span>{{end}}
+        {{if .OdometerKm}}
+          <span aria-hidden="true" class="text-content-faint/60">·</span>
+          <span class="figure">{{$p.Km (derefi .OdometerKm)}}</span>
+        {{end}}
+        {{with $p.FuelLabel .Fuel}}
+          <span aria-hidden="true" class="text-content-faint/60">·</span>
+          <span>{{.}}</span>
+        {{end}}
+        {{with .Condition}}
+          <span class="chip {{$p.ConditionTone .}}">{{$p.ConditionLabel .}}</span>
+        {{end}}
+      </p>
+      {{end}}
+
       <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-snug text-content-soft">
         <span>{{$prop.Where}}</span>
         <span aria-hidden="true" class="text-content-faint/60">·</span>

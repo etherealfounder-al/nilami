@@ -61,6 +61,13 @@ func (d *DB) Dashboard(ctx context.Context, s auth.Scope) ([]byte, error) {
 			-- What is on the block, in rupees.
 			'at_stake', (select coalesce(sum(minimum_bid), 0) from auction_rows
 			              where status = 'open' and submission_deadline >= now()),
+			-- Leads waiting, which is work that arrives rather than work
+			-- somebody here created, so the panel has to surface it or it
+			-- sits unread. Scoped the way the queue itself is: a request
+			-- addressed to nobody counts for every institution until one of
+			-- them claims it.
+			'sale_requests_new', (select count(*) from sale_requests sr
+			                       where ` + saleRequestTenant + ` and sr.status = 'new'),
 			'recent', coalesce((
 				select jsonb_agg(r order by r.updated_at desc)
 				  from (
@@ -85,6 +92,7 @@ func (d *DB) PropertiesList(ctx context.Context, s auth.Scope) ([]byte, error) {
 		  from (
 			select jsonb_build_object(
 				'id', p.id, 'slug', p.slug, 'title', p.title, 'type', p.type,
+				'kind', p.kind,
 				'district', p.district, 'municipality', p.municipality,
 				'is_published', p.is_published, 'created_at', p.created_at,
 				'organization_id', p.organization_id,
@@ -124,7 +132,7 @@ func (d *DB) AuctionsList(ctx context.Context, s auth.Scope) ([]byte, error) {
 				'minimum_bid', a.minimum_bid, 'winning_amount', a.winning_amount,
 				'updated_at', a.updated_at,
 				'property', jsonb_build_object(
-					'id', p.id, 'slug', p.slug, 'title', p.title,
+					'id', p.id, 'slug', p.slug, 'title', p.title, 'kind', p.kind,
 					'district', p.district, 'is_published', p.is_published,
 					-- The counter belongs to the property, so every round of a
 					-- re-auctioned listing reports the same total.
@@ -157,7 +165,12 @@ func (d *DB) AuctionDetail(ctx context.Context, s auth.Scope, id string) ([]byte
 	return d.JSON(ctx, q, org, all, id)
 }
 
-// PropertyDetail backs the property edit form, images included.
+// PropertyDetail backs the property edit form, images and particulars
+// included.
+//
+// The vehicle half comes back null for real estate rather than as an object of
+// nulls, which is what lets the editor decide which fieldset to show from the
+// record rather than from guesswork about the type.
 func (d *DB) PropertyDetail(ctx context.Context, s auth.Scope, id string) ([]byte, error) {
 	org, all := s.Tenant()
 	const q = `
@@ -165,7 +178,11 @@ func (d *DB) PropertyDetail(ctx context.Context, s auth.Scope, id string) ([]byt
 			'images', coalesce((
 				select jsonb_agg(to_jsonb(i) order by i.sort_order, i.created_at)
 				  from property_images i where i.property_id = p.id
-			), '[]'::jsonb)
+			), '[]'::jsonb),
+			'vehicle', (
+				select to_jsonb(vd) - 'property_id' - 'created_at' - 'updated_at'
+				  from vehicle_details vd where vd.property_id = p.id
+			)
 		)
 		  from properties p
 		 where p.id = $3 and ` + tenant

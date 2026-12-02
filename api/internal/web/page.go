@@ -226,11 +226,23 @@ var tmplFuncs = template.FuncMap{
 	"mulf": func(a, b float64) float64 { return a * b },
 	// Templates cannot follow a pointer, and several money fields are
 	// nullable because a notice has no winning amount until it is sold.
+	//
+	// Printing one needs none of this — text/template indirects a pointer on
+	// its way to the output. This is for passing one to a function, which is
+	// where the indirection does not happen: {{$p.NPRCompact (deref ...)}}.
 	"deref": func(f *float64) float64 {
 		if f == nil {
 			return 0
 		}
 		return *f
+	},
+	// The same, for a vehicle's year, odometer and engine size, each of which
+	// is nullable because a notice taken off a fax may not state it.
+	"derefi": func(n *int) int {
+		if n == nil {
+			return 0
+		}
+		return *n
 	},
 	"itoa": strconv.Itoa,
 	"pad2": func(n int) string {

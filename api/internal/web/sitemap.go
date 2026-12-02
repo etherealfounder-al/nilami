@@ -46,6 +46,10 @@ func (s *Server) Robots() http.HandlerFunc {
 			"Disallow: /lang/\n"+
 			"Disallow: /theme/\n"+
 			"Disallow: /v1/\n"+
+			// One of these per sale request, each reachable only by holding
+			// its link. Indexing one would publish the capability it is, and
+			// there is nothing on the page a search result should carry.
+			"Disallow: /sell/status/\n"+
 			"\n"+
 			"Sitemap: "+s.origin(r)+"/sitemap.xml\n")
 	}
@@ -95,6 +99,10 @@ func sitemapXML(origin string, entries []sitemapEntry) []byte {
 	writeURL(&b, origin+"/", newest)
 	writeURL(&b, origin+"/auctions", newest)
 	writeURL(&b, origin+"/how-it-works", time.Time{})
+	// The form an owner fills in. No lastmod, for the reason how-it-works has
+	// none: it does not change when the data does, and a lastmod that is not
+	// true is worse than none because a crawler believes it.
+	writeURL(&b, origin+"/sell", time.Time{})
 
 	// Closed and sold notices stay in: the page still answers 200, still
 	// reads as the record of a completed auction, and dropping it would
